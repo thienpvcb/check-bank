@@ -1,7 +1,7 @@
 import jwt from 'jsonwebtoken';
 import { findById } from '../db/users.js';
 
-export const authenticate = async (req, res, next) => {
+export const requireAuth = async (req, res, next) => {
   const auth = req.headers.authorization;
   if (!auth?.startsWith('Bearer ')) {
     return res.status(401).json({ success: false, message: 'Chưa đăng nhập' });
@@ -22,6 +22,9 @@ export const authenticate = async (req, res, next) => {
     return res.status(401).json({ success: false, message: 'Token không hợp lệ hoặc đã hết hạn' });
   }
 };
+
+// Alias for backward compatibility
+export const authenticate = requireAuth;
 
 export const requireAdmin = (req, res, next) => {
   if (req.user?.role !== 'admin') {
