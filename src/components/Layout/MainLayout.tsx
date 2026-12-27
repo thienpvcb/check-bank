@@ -3,7 +3,6 @@ import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography } from 'antd'
 import {
   HomeOutlined,
   LogoutOutlined,
-  UserOutlined,
   SettingOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,

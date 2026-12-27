@@ -3,7 +3,6 @@ import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography, Tag } from '
 import {
   DashboardOutlined,
   LogoutOutlined,
-  UserOutlined,
   HomeOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
