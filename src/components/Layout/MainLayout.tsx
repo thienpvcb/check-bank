@@ -1,21 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Layout, Menu, Typography, Grid, Dropdown, Avatar, message, Tooltip } from 'antd';
+import { Layout, Menu, Typography, Grid, Dropdown, Avatar, message } from 'antd';
 import {
-  HistoryOutlined,
-  ApiOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
-  RiseOutlined,
-  FallOutlined,
   LogoutOutlined,
   UserOutlined,
-  WalletOutlined,
-  SwapOutlined,
-  AppstoreOutlined,
-  CalculatorOutlined,
+  HomeOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { LogoIcon, USDTIcon } from '../Icons';
+import { LogoIcon } from '../Icons';
 import { useAuthContext } from '../../context/AuthContext';
 
 const { Header, Sider, Content, Footer } = Layout;
@@ -27,13 +20,7 @@ interface MainLayoutProps {
 }
 
 const navItems = [
-  { key: '/deposit',        icon: <RiseOutlined />,       label: 'Nạp tiền',        short: 'Nạp' },
-  { key: '/withdraw',       icon: <FallOutlined />,       label: 'Rút tiền',        short: 'Rút' },
-  { key: '/history',        icon: <HistoryOutlined />,    label: 'Lịch sử',         short: 'Lịch sử' },
-  { key: '/game-portal',    icon: <AppstoreOutlined />,   label: 'Game Portal',     short: 'Game' },
-  { key: '/debt-check',     icon: <CalculatorOutlined />, label: 'Kiểm tra dư nợ', short: 'Dư nợ' },
-  { key: '/gateway-status', icon: <ApiOutlined />,        label: 'Trạng thái cổng', short: 'Cổng' },
-  { key: '/profile',        icon: <UserOutlined />,       label: 'Hồ sơ',           short: 'Hồ sơ' },
+  { key: '/', icon: <HomeOutlined />, label: 'Trang chủ', short: 'Home' },
 ];
 
 const menuItems = navItems.map(({ key, icon, label }) => ({
@@ -44,7 +31,6 @@ const menuItems = navItems.map(({ key, icon, label }) => ({
 
 const MainLayout = ({ children }: MainLayoutProps) => {
   const [collapsed, setCollapsed] = useState(false);
-  const [balanceCurrency, setBalanceCurrency] = useState<'VND' | 'USDT'>('VND');
   const location = useLocation();
   const navigate = useNavigate();
   const screens = useBreakpoint();
@@ -71,38 +57,17 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         <div style={{ padding: '4px 0' }}>
           <div style={{ color: '#e8edf5', fontWeight: 600, fontSize: 14 }}>{user?.fullName}</div>
           <div style={{ color: '#7a8fa6', fontSize: 12 }}>{user?.email}</div>
+          <div style={{ color: '#4f8ef7', fontSize: 11, marginTop: 4 }}>Role: {user?.role}</div>
         </div>
       ),
       disabled: true,
     },
     { type: 'divider' as const },
-    {
-      key: 'balance-vnd',
-      icon: <WalletOutlined />,
-      label: (
-        <div>
-          <div style={{ fontSize: 11, color: '#7a8fa6', marginBottom: 2 }}>Số dư VND</div>
-          <strong style={{ color: '#22c55e', fontSize: 14 }}>
-            {user?.balance.toLocaleString('vi-VN')} ₫
-          </strong>
-        </div>
-      ),
-      disabled: true,
-    },
-    {
-      key: 'balance-usdt',
-      icon: <USDTIcon size={14} />,
-      label: (
-        <div>
-          <div style={{ fontSize: 11, color: '#7a8fa6', marginBottom: 2 }}>Số dư USDT</div>
-          <strong style={{ color: '#26a17b', fontSize: 14 }}>
-            {user?.balanceUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT
-          </strong>
-        </div>
-      ),
-      disabled: true,
-    },
-    { type: 'divider' as const },
+    ...(user?.role === 'admin' ? [{
+      key: 'admin',
+      icon: <span>🛡️</span>,
+      label: <a href="/admin" style={{ color: '#ef4444', fontWeight: 600 }}>Admin CMS</a>,
+    }] : []),
     {
       key: 'logout',
       icon: <LogoutOutlined />,
@@ -111,16 +76,6 @@ const MainLayout = ({ children }: MainLayoutProps) => {
       onClick: handleLogout,
     },
   ];
-
-  // Thêm link Admin nếu role = admin
-  if (user?.role === 'admin') {
-    userMenuItems.splice(userMenuItems.length - 2, 0, {
-      key: 'admin',
-      icon: <span>🛡️</span>,
-      label: <a href="/admin" style={{ color: '#ef4444', fontWeight: 600 }}>Admin CMS</a>,
-      disabled: false,
-    } as unknown as typeof userMenuItems[0]);
-  }
 
   return (
     <Layout style={{ minHeight: '100vh', background: '#0f1923' }}>
@@ -197,21 +152,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
                   <div style={{ color: '#e8edf5', fontSize: 12, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {user.fullName}
                   </div>
-                  <div
-                    onClick={() => setBalanceCurrency((c) => c === 'VND' ? 'USDT' : 'VND')}
-                    style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}
-                  >
-                    {balanceCurrency === 'VND' ? (
-                      <span style={{ color: '#22c55e', fontSize: 11, fontWeight: 500 }}>
-                        {user.balance.toLocaleString('vi-VN')} ₫
-                      </span>
-                    ) : (
-                      <span style={{ color: '#26a17b', fontSize: 11, fontWeight: 500 }}>
-                        {user.balanceUsdt.toFixed(2)} USDT
-                      </span>
-                    )}
-                    <SwapOutlined style={{ color: '#4a5f73', fontSize: 9 }} />
-                  </div>
+                  <div style={{ color: '#4f8ef7', fontSize: 10 }}>{user.role}</div>
                 </div>
               )}
             </div>
@@ -264,43 +205,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
             </Text>
           )}
 
-          {/* Right side: balance chip + avatar */}
+          {/* Right side: avatar */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            {/* Balance chip — clickable toggle VND ↔ USDT */}
-            {user && !isMobile && (
-              <Tooltip title="Click để đổi VND / USDT" placement="bottom">
-                <div
-                  onClick={() => setBalanceCurrency((c) => c === 'VND' ? 'USDT' : 'VND')}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    background: balanceCurrency === 'VND'
-                      ? 'rgba(34,197,94,0.08)'
-                      : 'rgba(38,161,123,0.08)',
-                    border: `1px solid ${balanceCurrency === 'VND' ? 'rgba(34,197,94,0.2)' : 'rgba(38,161,123,0.2)'}`,
-                    borderRadius: 20, padding: '4px 14px',
-                    cursor: 'pointer', transition: 'all 0.25s', userSelect: 'none',
-                  }}
-                >
-                  {balanceCurrency === 'VND' ? (
-                    <>
-                      <WalletOutlined style={{ color: '#22c55e', fontSize: 13 }} />
-                      <Text style={{ color: '#22c55e', fontSize: 13, fontWeight: 600, minWidth: 100 }}>
-                        {user.balance.toLocaleString('vi-VN')} ₫
-                      </Text>
-                    </>
-                  ) : (
-                    <>
-                      <USDTIcon size={14} />
-                      <Text style={{ color: '#26a17b', fontSize: 13, fontWeight: 600, minWidth: 100 }}>
-                        {user.balanceUsdt.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USDT
-                      </Text>
-                    </>
-                  )}
-                  <SwapOutlined style={{ color: '#4a5f73', fontSize: 11 }} />
-                </div>
-              </Tooltip>
-            )}
-
             {/* User avatar dropdown */}
             {user && (
               <Dropdown
@@ -352,7 +258,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
           background: '#182230',
           borderTop: '1px solid rgba(255,255,255,0.06)',
         }}>
-          CheckBank © {new Date().getFullYear()} · Frontend Demo · Dữ liệu mô phỏng
+          CheckBank © {new Date().getFullYear()} · Frontend Demo
         </Footer>
       </Layout>
 

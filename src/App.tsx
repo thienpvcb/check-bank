@@ -7,17 +7,8 @@ import AdminLayout from './components/Layout/AdminLayout';
 import ProtectedRoute from './components/ProtectedRoute';
 import AdminRoute from './components/AdminRoute';
 import LoginPage from './pages/Login';
-import DepositPage from './pages/Deposit';
-import WithdrawPage from './pages/Withdraw';
-import HistoryPage from './pages/History';
-import GatewayStatusPage from './pages/GatewayStatus';
-import GamePortalPage from './pages/GamePortal';
-import ProfilePage from './pages/Profile';
-import DebtCheckPage from './pages/DebtCheck';
+import HomePage from './pages/Home';
 import AdminDashboard from './pages/Admin/Dashboard';
-import TransactionReview from './pages/Admin/TransactionReview';
-import AuditLogPage from './pages/Admin/AuditLogPage';
-import UserManagement from './pages/Admin/UserManagement';
 import './index.css';
 
 function App() {
@@ -78,18 +69,14 @@ function App() {
             {/* Public */}
             <Route path="/login" element={<LoginPage />} />
 
-            {/* Admin CMS — role=admin only */}
+            {/* Admin — role=admin only */}
             <Route
               path="/admin/*"
               element={
                 <AdminRoute>
                   <AdminLayout>
                     <Routes>
-                      <Route path="/"        element={<AdminDashboard />} />
-                      <Route path="/withdraw" element={<TransactionReview txType="withdraw" />} />
-                      <Route path="/deposit"  element={<TransactionReview txType="deposit" />} />
-                      <Route path="/audit"    element={<AuditLogPage />} />
-                      <Route path="/users"    element={<UserManagement />} />
+                      <Route path="/" element={<AdminDashboard />} />
                     </Routes>
                   </AdminLayout>
                 </AdminRoute>
@@ -103,14 +90,8 @@ function App() {
                 <ProtectedRoute>
                   <MainLayout>
                     <Routes>
-                      <Route path="/"               element={<Navigate to="/deposit" replace />} />
-                      <Route path="/deposit"        element={<DepositPage />} />
-                      <Route path="/withdraw"       element={<WithdrawPage />} />
-                      <Route path="/history"        element={<HistoryPage />} />
-                      <Route path="/gateway-status" element={<GatewayStatusPage />} />
-                      <Route path="/game-portal"    element={<GamePortalPage />} />
-                      <Route path="/profile"        element={<ProfilePage />} />
-                      <Route path="/debt-check"     element={<DebtCheckPage />} />
+                      <Route path="/" element={<HomePage />} />
+                      <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </MainLayout>
                 </ProtectedRoute>

@@ -1,17 +1,13 @@
-import { useState, useCallback } from 'react';
-
 export interface User {
   id: string;
   username: string;
   fullName: string;
   email: string;
-  balance: number;
-  balanceUsdt: number;
   avatar: string;
-  role?: 'user' | 'admin';
+  role: 'user' | 'admin';
 }
 
-// Mock users
+// Mock users for offline/demo mode
 const MOCK_USERS: Array<User & { password: string }> = [
   {
     id: 'u1',
@@ -19,9 +15,8 @@ const MOCK_USERS: Array<User & { password: string }> = [
     password: 'demo123',
     fullName: 'Nguyễn Văn Demo',
     email: 'demo@checkbank.vn',
-    balance: 12_500_000,
-    balanceUsdt: 487.25,
     avatar: 'ND',
+    role: 'user',
   },
   {
     id: 'u2',
@@ -29,9 +24,8 @@ const MOCK_USERS: Array<User & { password: string }> = [
     password: 'admin123',
     fullName: 'Admin CheckBank',
     email: 'admin@checkbank.vn',
-    balance: 99_000_000,
-    balanceUsdt: 3_850.00,
     avatar: 'AD',
+    role: 'admin',
   },
 ];
 
@@ -64,25 +58,4 @@ export const login = (
 
 export const logout = () => {
   sessionStorage.removeItem(AUTH_KEY);
-};
-
-// Simple hook — no external state lib needed
-export const useAuth = () => {
-  const [user, setUser] = useState<User | null>(getStoredUser);
-
-  const handleLogin = useCallback(
-    (username: string, password: string) => {
-      const result = login(username, password);
-      if (result.success) setUser(result.user);
-      return result;
-    },
-    [],
-  );
-
-  const handleLogout = useCallback(() => {
-    logout();
-    setUser(null);
-  }, []);
-
-  return { user, login: handleLogin, logout: handleLogout };
 };

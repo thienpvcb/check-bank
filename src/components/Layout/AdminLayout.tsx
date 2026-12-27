@@ -4,8 +4,6 @@ import {
   DashboardOutlined,
   LogoutOutlined,
   MenuFoldOutlined, MenuUnfoldOutlined,
-  ArrowDownOutlined, ArrowUpOutlined,
-  AuditOutlined, TeamOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { LogoIcon } from '../Icons';
@@ -15,11 +13,7 @@ const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
 const navItems = [
-  { key: '/admin',          icon: <DashboardOutlined />,   label: 'Dashboard' },
-  { key: '/admin/withdraw', icon: <ArrowUpOutlined />,     label: 'Duyệt rút tiền' },
-  { key: '/admin/deposit',  icon: <ArrowDownOutlined />,   label: 'Duyệt nạp tiền' },
-  { key: '/admin/audit',    icon: <AuditOutlined />,       label: 'Audit Log' },
-  { key: '/admin/users',    icon: <TeamOutlined />,        label: 'Quản lý User' },
+  { key: '/admin', icon: <DashboardOutlined />, label: 'Dashboard' },
 ];
 
 const AdminLayout = ({ children }: { children: React.ReactNode }) => {
