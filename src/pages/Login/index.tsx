@@ -4,7 +4,7 @@ import { UserOutlined, LockOutlined, BankOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 const LoginPage = () => {
   const [loading, setLoading] = useState(false);
