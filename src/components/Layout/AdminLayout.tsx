@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography, Tag } from 'antd';
+import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography } from 'antd';
 import {
   DashboardOutlined,
   LogoutOutlined,
   HomeOutlined,
   MenuFoldOutlined,
   MenuUnfoldOutlined,
+  GithubOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -26,30 +27,27 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   const menuItems = [
     { key: '/admin', icon: <DashboardOutlined />, label: <Link to="/admin">Dashboard</Link> },
+    { key: '/', icon: <HomeOutlined />, label: <Link to="/">User Portal</Link> },
   ];
 
   const userMenuItems = [
     {
       key: 'info',
       label: (
-        <div style={{ padding: '8px 0', minWidth: 160 }}>
-          <div style={{ fontWeight: 600, color: 'rgba(0,0,0,0.88)' }}>{user?.fullName}</div>
-          <div style={{ fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>Administrator</div>
+        <div style={{ padding: '4px 0' }}>
+          <div style={{ fontWeight: 600 }}>{user?.fullName}</div>
+          <div style={{ fontSize: 12, color: '#8b949e' }}>{user?.username}</div>
         </div>
       ),
       disabled: true,
     },
     { type: 'divider' as const },
     {
-      key: 'portal',
-      icon: <HomeOutlined />,
-      label: <Link to="/">Về trang chủ</Link>,
-    },
-    {
       key: 'logout',
       icon: <LogoutOutlined />,
-      label: 'Đăng xuất',
+      label: 'Sign out',
       onClick: handleLogout,
+      danger: true,
     },
   ];
 
@@ -59,7 +57,7 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         trigger={null}
         collapsible
         collapsed={collapsed}
-        width={200}
+        width={240}
         style={{
           overflow: 'auto',
           height: '100vh',
@@ -67,64 +65,89 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
           left: 0,
           top: 0,
           bottom: 0,
-          background: '#001529',
+          borderRight: '1px solid #30363d',
         }}
       >
         <div style={{
-          height: 64,
+          height: 60,
           display: 'flex',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'flex-start',
           padding: collapsed ? 0 : '0 16px',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
-          gap: 8,
+          borderBottom: '1px solid #30363d',
+          gap: 10,
         }}>
-          <Text strong style={{ color: '#fff', fontSize: collapsed ? 14 : 16 }}>
-            {collapsed ? 'CB' : 'CheckBank'}
-          </Text>
-          {!collapsed && <Tag color="red" style={{ marginLeft: 4 }}>Admin</Tag>}
+          <GithubOutlined style={{ fontSize: 28, color: '#e6edf3' }} />
+          {!collapsed && (
+            <Text strong style={{ color: '#e6edf3', fontSize: 18 }}>
+              Admin
+            </Text>
+          )}
         </div>
         <Menu
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
           items={menuItems}
-          style={{ borderRight: 0 }}
+          style={{ 
+            borderRight: 0,
+            padding: '8px',
+            background: 'transparent',
+          }}
         />
       </Sider>
 
-      <Layout style={{ marginLeft: collapsed ? 80 : 200, transition: 'margin-left 0.2s' }}>
+      <Layout style={{ marginLeft: collapsed ? 80 : 240, transition: 'margin-left 0.2s' }}>
         <Header style={{
           padding: '0 24px',
-          background: '#fff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #f0f0f0',
+          borderBottom: '1px solid #30363d',
           position: 'sticky',
           top: 0,
           zIndex: 10,
+          height: 60,
         }}>
-          <Space>
-            <Button
-              type="text"
-              icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-              onClick={() => setCollapsed(!collapsed)}
-            />
-            <Tag color="volcano">ADMIN PANEL</Tag>
-          </Space>
+          <Button
+            type="text"
+            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
+            onClick={() => setCollapsed(!collapsed)}
+            style={{ color: '#8b949e' }}
+          />
 
-          <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
-            <Space style={{ cursor: 'pointer' }}>
-              <Avatar size="small" style={{ backgroundColor: '#f56a00' }}>
-                {user?.avatar || user?.fullName?.[0]}
-              </Avatar>
-              <Text>{user?.fullName?.split(' ').pop()}</Text>
-            </Space>
-          </Dropdown>
+          <Space size="middle">
+            <span style={{
+              background: '#f85149',
+              color: '#fff',
+              padding: '2px 8px',
+              borderRadius: 20,
+              fontSize: 11,
+              fontWeight: 600,
+            }}>
+              Admin Panel
+            </span>
+            <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
+              <Space style={{ cursor: 'pointer' }}>
+                <Avatar 
+                  size={32} 
+                  style={{ 
+                    backgroundColor: '#21262d',
+                    color: '#e6edf3',
+                    border: '1px solid #30363d',
+                  }}
+                >
+                  {user?.fullName?.[0]}
+                </Avatar>
+              </Space>
+            </Dropdown>
+          </Space>
         </Header>
 
-        <Content style={{ margin: 24, minHeight: 'calc(100vh - 64px - 48px)' }}>
+        <Content style={{ 
+          margin: 24, 
+          minHeight: 'calc(100vh - 60px - 48px)',
+        }}>
           {children}
         </Content>
       </Layout>

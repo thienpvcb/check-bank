@@ -10,14 +10,16 @@ import {
   Typography,
   Space,
   message,
-  Descriptions,
   Spin,
+  Row,
+  Col,
 } from 'antd';
 import {
   PlusCircleOutlined,
   MinusCircleOutlined,
   CheckCircleOutlined,
   ReloadOutlined,
+  ExclamationCircleOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { debtsApi, type DebtRecord, type DebtStats } from '../../services/api';
@@ -96,7 +98,7 @@ const DebtReconciliation = () => {
           : 'Tạo giao dịch rút tiền thành công!'
       );
       setModalVisible(false);
-      fetchData(); // Reload data
+      fetchData();
     } catch (error) {
       message.error('Có lỗi xảy ra');
       console.error(error);
@@ -107,40 +109,43 @@ const DebtReconciliation = () => {
 
   const columns: ColumnsType<DebtRecord> = [
     {
-      title: 'STT',
+      title: '#',
       key: 'stt',
-      width: 60,
+      width: 50,
       align: 'center',
-      render: (_, __, index) => index + 1,
+      render: (_, __, index) => <Text style={{ color: '#8b949e' }}>{index + 1}</Text>,
     },
     {
-      title: 'Mã giao dịch',
+      title: 'Mã GD',
       dataIndex: 'transaction_code',
       key: 'transaction_code',
-      width: 120,
+      width: 100,
       render: (code: string) => <Text code>{code}</Text>,
     },
     {
-      title: 'Tên cổng',
+      title: 'Cổng',
       dataIndex: 'gateway_name',
       key: 'gateway_name',
-      width: 130,
+      width: 120,
     },
     {
       title: 'Domain',
       dataIndex: 'domain',
       key: 'domain',
-      width: 120,
-      render: (domain: string) => <Text type="secondary">{domain}</Text>,
+      width: 110,
+      render: (domain: string) => <Text style={{ color: '#8b949e' }}>{domain}</Text>,
     },
     {
-      title: 'Loại GD',
+      title: 'Loại',
       dataIndex: 'transaction_type',
       key: 'transaction_type',
-      width: 100,
+      width: 80,
       align: 'center',
       render: (type: string) => (
-        <Tag color={type === 'deposit' ? 'blue' : 'orange'}>
+        <Tag 
+          color={type === 'deposit' ? 'blue' : 'orange'}
+          style={{ borderRadius: 20, fontSize: 11 }}
+        >
           {type === 'deposit' ? 'Nạp' : 'Rút'}
         </Tag>
       ),
@@ -149,46 +154,60 @@ const DebtReconciliation = () => {
       title: 'Dư / Nợ',
       dataIndex: 'amount',
       key: 'amount',
-      width: 140,
+      width: 130,
       align: 'right',
       render: (amount: number) => (
-        <Text strong style={{ color: amount >= 0 ? '#52c41a' : '#ff4d4f' }}>
+        <Text strong style={{ color: amount >= 0 ? '#3fb950' : '#f85149' }}>
           {amount >= 0 ? '+' : '-'} {formatCurrency(amount)}
         </Text>
       ),
     },
     {
-      title: 'ID User',
+      title: 'User',
       dataIndex: 'user_id',
       key: 'user_id',
-      width: 90,
+      width: 80,
       render: (id: string) => <Text code>{id}</Text>,
     },
     {
-      title: 'Thao tác',
+      title: 'Action',
       key: 'action',
-      width: 130,
+      width: 120,
       align: 'center',
       render: (_, record) => {
         if (record.status === 'completed') {
           return (
-            <Tag icon={<CheckCircleOutlined />} color="success">
-              Đã xử lý
+            <Tag 
+              icon={<CheckCircleOutlined />} 
+              color="success"
+              style={{ borderRadius: 20 }}
+            >
+              Done
             </Tag>
           );
         }
         
         if (!isAdmin) {
-          return <Tag>Chờ xử lý</Tag>;
+          return (
+            <Tag 
+              icon={<ExclamationCircleOutlined />}
+              style={{ borderRadius: 20 }}
+            >
+              Pending
+            </Tag>
+          );
         }
         
-        // Âm = nợ → cần nạp tiền, Dương = dư → cần rút tiền
         const isDebt = record.amount < 0;
         return (
           <Button
             type="primary"
             size="small"
-            danger={isDebt}
+            style={{
+              background: isDebt ? '#238636' : '#1f6feb',
+              borderColor: isDebt ? '#238636' : '#1f6feb',
+              borderRadius: 6,
+            }}
             icon={isDebt ? <PlusCircleOutlined /> : <MinusCircleOutlined />}
             onClick={() => handleAction(record)}
           >
@@ -199,84 +218,93 @@ const DebtReconciliation = () => {
     },
   ];
 
-  // Modal content based on amount
   const renderModalContent = () => {
     if (!selectedRecord) return null;
     
     const isDebt = selectedRecord.amount < 0;
     
     return (
-      <Form form={form} layout="vertical">
-        <Descriptions column={1} size="small" bordered style={{ marginBottom: 16 }}>
-          <Descriptions.Item label="Mã giao dịch">
-            <Text code>{selectedRecord.transaction_code}</Text>
-          </Descriptions.Item>
-          <Descriptions.Item label="Số tiền">
-            <Text strong style={{ color: isDebt ? '#ff4d4f' : '#52c41a' }}>
-              {formatCurrency(selectedRecord.amount)}
-            </Text>
-          </Descriptions.Item>
-          <Descriptions.Item label="Domain">{selectedRecord.domain}</Descriptions.Item>
-          <Descriptions.Item label="User ID">{selectedRecord.user_id}</Descriptions.Item>
-        </Descriptions>
+      <Form form={form} layout="vertical" requiredMark={false}>
+        <div style={{ 
+          padding: 16, 
+          background: '#21262d', 
+          borderRadius: 6, 
+          marginBottom: 16,
+          border: '1px solid #30363d',
+        }}>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Text style={{ color: '#8b949e', fontSize: 12 }}>Mã giao dịch</Text>
+              <div><Text code>{selectedRecord.transaction_code}</Text></div>
+            </Col>
+            <Col span={12}>
+              <Text style={{ color: '#8b949e', fontSize: 12 }}>Số tiền</Text>
+              <div>
+                <Text strong style={{ color: isDebt ? '#f85149' : '#3fb950' }}>
+                  {formatCurrency(selectedRecord.amount)}
+                </Text>
+              </div>
+            </Col>
+          </Row>
+        </div>
 
         {isDebt ? (
-          // Nợ → Nạp tiền: hiển thị STK để chuyển khoản
           <>
             <Form.Item
-              label="Số tài khoản nhận"
+              label={<Text style={{ color: '#e6edf3' }}>Số tài khoản nhận</Text>}
               name="account_number"
               initialValue="1234567890"
             >
-              <Input disabled />
+              <Input disabled style={{ background: '#0d1117' }} />
             </Form.Item>
             <Form.Item
-              label="Ngân hàng"
+              label={<Text style={{ color: '#e6edf3' }}>Ngân hàng</Text>}
               name="bank_name"
               initialValue="Vietcombank"
             >
-              <Input disabled />
+              <Input disabled style={{ background: '#0d1117' }} />
             </Form.Item>
             <Form.Item
-              label="Nội dung chuyển khoản"
+              label={<Text style={{ color: '#e6edf3' }}>Nội dung CK</Text>}
               name="transfer_content"
               initialValue={`NAP ${selectedRecord.transaction_code} ${selectedRecord.user_id}`}
             >
-              <Input disabled />
-            </Form.Item>
-            <Form.Item label="Ghi chú" name="note">
-              <Input.TextArea placeholder="Ghi chú thêm (tùy chọn)" rows={2} />
+              <Input disabled style={{ background: '#0d1117' }} />
             </Form.Item>
           </>
         ) : (
-          // Dư → Rút tiền: nhập thông tin tài khoản cần rút
           <>
             <Form.Item
-              label="Số tài khoản rút"
+              label={<Text style={{ color: '#e6edf3' }}>Số tài khoản rút</Text>}
               name="withdraw_account"
-              rules={[{ required: true, message: 'Vui lòng nhập STK cần rút' }]}
+              rules={[{ required: true, message: 'Required' }]}
             >
-              <Input placeholder="Nhập số tài khoản" />
+              <Input placeholder="Nhập STK" style={{ background: '#0d1117' }} />
             </Form.Item>
             <Form.Item
-              label="Ngân hàng"
+              label={<Text style={{ color: '#e6edf3' }}>Ngân hàng</Text>}
               name="withdraw_bank"
-              rules={[{ required: true, message: 'Vui lòng nhập tên ngân hàng' }]}
+              rules={[{ required: true, message: 'Required' }]}
             >
-              <Input placeholder="Nhập tên ngân hàng" />
+              <Input placeholder="Nhập ngân hàng" style={{ background: '#0d1117' }} />
             </Form.Item>
             <Form.Item
-              label="Chủ tài khoản"
+              label={<Text style={{ color: '#e6edf3' }}>Chủ tài khoản</Text>}
               name="account_holder"
-              rules={[{ required: true, message: 'Vui lòng nhập tên chủ TK' }]}
+              rules={[{ required: true, message: 'Required' }]}
             >
-              <Input placeholder="Nhập tên chủ tài khoản" />
-            </Form.Item>
-            <Form.Item label="Ghi chú" name="note">
-              <Input.TextArea placeholder="Ghi chú thêm (tùy chọn)" rows={2} />
+              <Input placeholder="Nhập tên chủ TK" style={{ background: '#0d1117' }} />
             </Form.Item>
           </>
         )}
+        
+        <Form.Item label={<Text style={{ color: '#e6edf3' }}>Ghi chú</Text>} name="note">
+          <Input.TextArea 
+            placeholder="Optional" 
+            rows={2} 
+            style={{ background: '#0d1117' }} 
+          />
+        </Form.Item>
       </Form>
     );
   };
@@ -285,68 +313,108 @@ const DebtReconciliation = () => {
     <div>
       <div style={{ marginBottom: 24, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
         <div>
-          <Title level={4} style={{ marginBottom: 4 }}>Đối soát dư nợ</Title>
-          <Text type="secondary">
-            {isAdmin ? 'Quản lý và xử lý các giao dịch dư nợ' : 'Xem danh sách giao dịch dư nợ'}
+          <Title level={4} style={{ marginBottom: 4, color: '#e6edf3' }}>
+            Đối soát dư nợ
+          </Title>
+          <Text style={{ color: '#8b949e' }}>
+            {isAdmin ? 'Quản lý và xử lý giao dịch' : 'Xem danh sách giao dịch'}
           </Text>
         </div>
-        <Button icon={<ReloadOutlined />} onClick={fetchData} loading={loading}>
-          Làm mới
+        <Button 
+          icon={<ReloadOutlined />} 
+          onClick={fetchData} 
+          loading={loading}
+          style={{ borderRadius: 6 }}
+        >
+          Refresh
         </Button>
       </div>
 
       <Spin spinning={loading}>
-        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-          <Space size="large" wrap>
-            <Card size="small" style={{ minWidth: 150 }}>
-              <Text type="secondary">Chờ xử lý</Text>
-              <div><Text strong style={{ fontSize: 20 }}>{stats?.pendingCount ?? 0}</Text></div>
+        {/* Stats */}
+        <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+          <Col xs={8}>
+            <Card size="small" style={{ textAlign: 'center' }}>
+              <Text style={{ color: '#8b949e', fontSize: 12 }}>Pending</Text>
+              <div>
+                <Text strong style={{ fontSize: 24, color: '#e6edf3' }}>
+                  {stats?.pendingCount ?? 0}
+                </Text>
+              </div>
             </Card>
-            <Card size="small" style={{ minWidth: 150 }}>
-              <Text type="secondary">Tổng nợ</Text>
-              <div><Text strong style={{ fontSize: 20, color: '#ff4d4f' }}>{formatCurrency(stats?.totalDebt ?? 0)}</Text></div>
+          </Col>
+          <Col xs={8}>
+            <Card size="small" style={{ textAlign: 'center' }}>
+              <Text style={{ color: '#8b949e', fontSize: 12 }}>Total Debt</Text>
+              <div>
+                <Text strong style={{ fontSize: 18, color: '#f85149' }}>
+                  {formatCurrency(stats?.totalDebt ?? 0)}
+                </Text>
+              </div>
             </Card>
-            <Card size="small" style={{ minWidth: 150 }}>
-              <Text type="secondary">Tổng dư</Text>
-              <div><Text strong style={{ fontSize: 20, color: '#52c41a' }}>{formatCurrency(stats?.totalCredit ?? 0)}</Text></div>
+          </Col>
+          <Col xs={8}>
+            <Card size="small" style={{ textAlign: 'center' }}>
+              <Text style={{ color: '#8b949e', fontSize: 12 }}>Total Credit</Text>
+              <div>
+                <Text strong style={{ fontSize: 18, color: '#3fb950' }}>
+                  {formatCurrency(stats?.totalCredit ?? 0)}
+                </Text>
+              </div>
             </Card>
-          </Space>
+          </Col>
+        </Row>
 
-          <Card title="Danh sách dư nợ" size="small">
-            <Table
-              columns={columns}
-              dataSource={data}
-              rowKey="id"
-              size="small"
-              pagination={{ pageSize: 10, showSizeChanger: true, showTotal: (total) => `Tổng ${total} bản ghi` }}
-              scroll={{ x: 900 }}
-            />
-          </Card>
-        </Space>
+        {/* Table */}
+        <Card 
+          title="Transactions"
+          styles={{ header: { borderBottom: '1px solid #30363d' } }}
+        >
+          <Table
+            columns={columns}
+            dataSource={data}
+            rowKey="id"
+            size="small"
+            pagination={{ 
+              pageSize: 10, 
+              showSizeChanger: true, 
+              showTotal: (total) => <Text style={{ color: '#8b949e' }}>{total} records</Text>,
+            }}
+            scroll={{ x: 800 }}
+          />
+        </Card>
       </Spin>
 
       <Modal
         title={
-          selectedRecord?.amount && selectedRecord.amount < 0
-            ? '💰 Nạp tiền thanh khoản'
-            : '💸 Rút tiền thanh khoản'
+          <Space>
+            {selectedRecord?.amount && selectedRecord.amount < 0 ? (
+              <PlusCircleOutlined style={{ color: '#3fb950' }} />
+            ) : (
+              <MinusCircleOutlined style={{ color: '#1f6feb' }} />
+            )}
+            {selectedRecord?.amount && selectedRecord.amount < 0
+              ? 'Nạp tiền thanh khoản'
+              : 'Rút tiền thanh khoản'}
+          </Space>
         }
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={[
           <Button key="cancel" onClick={() => setModalVisible(false)}>
-            Hủy
+            Cancel
           </Button>,
           <Button
             key="submit"
             type="primary"
             loading={submitting}
             onClick={handleSubmit}
-            danger={selectedRecord?.amount ? selectedRecord.amount < 0 : false}
+            style={{
+              background: selectedRecord?.amount && selectedRecord.amount < 0 ? '#238636' : '#1f6feb',
+              borderColor: selectedRecord?.amount && selectedRecord.amount < 0 ? '#238636' : '#1f6feb',
+            }}
           >
-            {selectedRecord?.amount && selectedRecord.amount < 0
-              ? 'Tạo giao dịch nạp'
-              : 'Tạo giao dịch rút'}
+            {selectedRecord?.amount && selectedRecord.amount < 0 ? 'Create Deposit' : 'Create Withdrawal'}
           </Button>,
         ]}
         width={480}

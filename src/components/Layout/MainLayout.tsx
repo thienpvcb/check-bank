@@ -7,6 +7,7 @@ import {
   MenuFoldOutlined,
   MenuUnfoldOutlined,
   AuditOutlined,
+  GithubOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -30,7 +31,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
   };
 
   const menuItems = [
-    { key: '/', icon: <HomeOutlined />, label: <Link to="/">Trang chủ</Link> },
+    { key: '/', icon: <HomeOutlined />, label: <Link to="/">Overview</Link> },
     { key: '/debt', icon: <AuditOutlined />, label: <Link to="/debt">Đối soát dư nợ</Link> },
   ];
 
@@ -38,9 +39,9 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     {
       key: 'info',
       label: (
-        <div style={{ padding: '8px 0', minWidth: 160 }}>
-          <div style={{ fontWeight: 600, color: 'rgba(0,0,0,0.88)' }}>{user?.fullName}</div>
-          <div style={{ fontSize: 12, color: 'rgba(0,0,0,0.45)' }}>{user?.email}</div>
+        <div style={{ padding: '4px 0' }}>
+          <div style={{ fontWeight: 600 }}>{user?.fullName}</div>
+          <div style={{ fontSize: 12, color: '#8b949e' }}>{user?.username}</div>
         </div>
       ),
       disabled: true,
@@ -49,13 +50,14 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     ...(user?.role === 'admin' ? [{
       key: 'admin',
       icon: <SettingOutlined />,
-      label: <Link to="/admin">Quản trị hệ thống</Link>,
+      label: <Link to="/admin">Admin Dashboard</Link>,
     }] : []),
     {
       key: 'logout',
       icon: <LogoutOutlined />,
-      label: 'Đăng xuất',
+      label: 'Sign out',
       onClick: handleLogout,
+      danger: true,
     },
   ];
 
@@ -65,7 +67,7 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         trigger={null}
         collapsible
         collapsed={collapsed}
-        width={200}
+        width={240}
         style={{
           overflow: 'auto',
           height: '100vh',
@@ -73,63 +75,94 @@ const MainLayout = ({ children }: MainLayoutProps) => {
           left: 0,
           top: 0,
           bottom: 0,
+          borderRight: '1px solid #30363d',
         }}
       >
         <div style={{
-          height: 64,
+          height: 60,
           display: 'flex',
           alignItems: 'center',
           justifyContent: collapsed ? 'center' : 'flex-start',
           padding: collapsed ? 0 : '0 16px',
-          borderBottom: '1px solid rgba(255,255,255,0.1)',
+          borderBottom: '1px solid #30363d',
+          gap: 10,
         }}>
-          <Text strong style={{ color: '#fff', fontSize: collapsed ? 14 : 16 }}>
-            {collapsed ? 'CB' : 'CheckBank'}
-          </Text>
+          <GithubOutlined style={{ fontSize: 28, color: '#e6edf3' }} />
+          {!collapsed && (
+            <Text strong style={{ color: '#e6edf3', fontSize: 18 }}>
+              CheckBank
+            </Text>
+          )}
         </div>
         <Menu
           theme="dark"
           mode="inline"
           selectedKeys={[location.pathname]}
           items={menuItems}
-          style={{ borderRight: 0 }}
+          style={{ 
+            borderRight: 0,
+            padding: '8px',
+            background: 'transparent',
+          }}
         />
       </Sider>
 
-      <Layout style={{ marginLeft: collapsed ? 80 : 200, transition: 'margin-left 0.2s' }}>
+      <Layout style={{ marginLeft: collapsed ? 80 : 240, transition: 'margin-left 0.2s' }}>
         <Header style={{
           padding: '0 24px',
-          background: '#fff',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #f0f0f0',
+          borderBottom: '1px solid #30363d',
           position: 'sticky',
           top: 0,
           zIndex: 10,
+          height: 60,
         }}>
           <Button
             type="text"
             icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
             onClick={() => setCollapsed(!collapsed)}
+            style={{ color: '#8b949e' }}
           />
 
           <Space size="middle">
-            <Text type="secondary" style={{ fontSize: 13 }}>
-              {user?.role === 'admin' ? '👤 Admin' : '👤 User'}
+            <Text style={{ color: '#8b949e', fontSize: 12 }}>
+              {user?.role === 'admin' && (
+                <span style={{
+                  background: '#238636',
+                  color: '#fff',
+                  padding: '2px 8px',
+                  borderRadius: 20,
+                  fontSize: 11,
+                  fontWeight: 600,
+                  marginRight: 8,
+                }}>
+                  Admin
+                </span>
+              )}
             </Text>
             <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
               <Space style={{ cursor: 'pointer' }}>
-                <Avatar size="small" style={{ backgroundColor: '#1890ff' }}>
-                  {user?.avatar || user?.fullName?.[0]}
+                <Avatar 
+                  size={32} 
+                  style={{ 
+                    backgroundColor: '#21262d',
+                    color: '#e6edf3',
+                    border: '1px solid #30363d',
+                  }}
+                >
+                  {user?.fullName?.[0]}
                 </Avatar>
-                <Text>{user?.fullName?.split(' ').pop()}</Text>
               </Space>
             </Dropdown>
           </Space>
         </Header>
 
-        <Content style={{ margin: 24, minHeight: 'calc(100vh - 64px - 48px)' }}>
+        <Content style={{ 
+          margin: 24, 
+          minHeight: 'calc(100vh - 60px - 48px)',
+        }}>
           {children}
         </Content>
       </Layout>

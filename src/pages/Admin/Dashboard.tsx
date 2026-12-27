@@ -1,5 +1,10 @@
-import { Card, Typography, Descriptions, Tag, Space, Statistic, Row, Col } from 'antd';
-import { UserOutlined, CheckCircleOutlined, DatabaseOutlined } from '@ant-design/icons';
+import { Card, Typography, Tag, Space, Statistic, Row, Col } from 'antd';
+import { 
+  UserOutlined, 
+  CheckCircleOutlined, 
+  DatabaseOutlined,
+  ClockCircleOutlined,
+} from '@ant-design/icons';
 import { useAuthContext } from '../../context/AuthContext';
 
 const { Title, Text } = Typography;
@@ -10,55 +15,88 @@ const AdminDashboard = () => {
   return (
     <div>
       <div style={{ marginBottom: 24 }}>
-        <Title level={4} style={{ marginBottom: 4 }}>Admin Dashboard</Title>
-        <Text type="secondary">Quản lý hệ thống CheckBank</Text>
+        <Title level={4} style={{ marginBottom: 4, color: '#e6edf3' }}>
+          Dashboard
+        </Title>
+        <Text style={{ color: '#8b949e' }}>
+          System overview and management
+        </Text>
       </div>
 
-      <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-        <Row gutter={16}>
-          <Col xs={24} sm={8}>
-            <Card size="small">
-              <Statistic
-                title="Tổng người dùng"
-                value={2}
-                prefix={<UserOutlined />}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card size="small">
-              <Statistic
-                title="Đang hoạt động"
-                value={2}
-                prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              />
-            </Card>
-          </Col>
-          <Col xs={24} sm={8}>
-            <Card size="small">
-              <Statistic
-                title="Hệ thống"
-                value="OK"
-                prefix={<DatabaseOutlined style={{ color: '#1890ff' }} />}
-              />
-            </Card>
-          </Col>
-        </Row>
+      {/* Stats */}
+      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+        <Col xs={12} sm={6}>
+          <Card size="small">
+            <Statistic
+              title={<Text style={{ color: '#8b949e' }}>Total users</Text>}
+              value={2}
+              prefix={<UserOutlined style={{ color: '#58a6ff' }} />}
+              valueStyle={{ color: '#e6edf3' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card size="small">
+            <Statistic
+              title={<Text style={{ color: '#8b949e' }}>Active</Text>}
+              value={2}
+              prefix={<CheckCircleOutlined style={{ color: '#3fb950' }} />}
+              valueStyle={{ color: '#e6edf3' }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card size="small">
+            <Statistic
+              title={<Text style={{ color: '#8b949e' }}>System</Text>}
+              value="OK"
+              prefix={<DatabaseOutlined style={{ color: '#3fb950' }} />}
+              valueStyle={{ color: '#e6edf3', fontSize: 24 }}
+            />
+          </Card>
+        </Col>
+        <Col xs={12} sm={6}>
+          <Card size="small">
+            <Statistic
+              title={<Text style={{ color: '#8b949e' }}>Uptime</Text>}
+              value="99.9%"
+              prefix={<ClockCircleOutlined style={{ color: '#a371f7' }} />}
+              valueStyle={{ color: '#e6edf3', fontSize: 24 }}
+            />
+          </Card>
+        </Col>
+      </Row>
 
-        <Card title="Thông tin Admin" size="small">
-          <Descriptions column={1} size="small" bordered>
-            <Descriptions.Item label="Họ tên">{user?.fullName}</Descriptions.Item>
-            <Descriptions.Item label="Username">{user?.username}</Descriptions.Item>
-            <Descriptions.Item label="Email">{user?.email || '—'}</Descriptions.Item>
-            <Descriptions.Item label="Vai trò">
-              <Tag color="red">Quản trị viên</Tag>
-            </Descriptions.Item>
-            <Descriptions.Item label="Trạng thái hệ thống">
-              <Tag icon={<CheckCircleOutlined />} color="success">Hoạt động bình thường</Tag>
-            </Descriptions.Item>
-          </Descriptions>
-        </Card>
-      </Space>
+      {/* Admin Info */}
+      <Card
+        title="Admin Information"
+        styles={{ header: { borderBottom: '1px solid #30363d' } }}
+      >
+        <Space direction="vertical" size="middle" style={{ width: '100%' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#8b949e' }}>Username</Text>
+            <Text code>{user?.username}</Text>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#8b949e' }}>Full name</Text>
+            <Text>{user?.fullName}</Text>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#8b949e' }}>Email</Text>
+            <Text>{user?.email || '—'}</Text>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#8b949e' }}>Role</Text>
+            <Tag color="red" style={{ margin: 0 }}>Administrator</Tag>
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+            <Text style={{ color: '#8b949e' }}>System status</Text>
+            <Tag icon={<CheckCircleOutlined />} color="success" style={{ margin: 0 }}>
+              All systems operational
+            </Tag>
+          </div>
+        </Space>
+      </Card>
     </div>
   );
 };

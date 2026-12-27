@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Form, Input, Button, Card, Typography, message, Space } from 'antd';
-import { UserOutlined, LockOutlined } from '@ant-design/icons';
+import { Form, Input, Button, Typography, message, Divider, Space } from 'antd';
+import { GithubOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
 
-const { Title, Text } = Typography;
+const { Title, Text, Link } = Typography;
 
 const LoginPage = () => {
   const [loading, setLoading] = useState(false);
@@ -28,70 +28,115 @@ const LoginPage = () => {
     <div style={{
       minHeight: '100vh',
       display: 'flex',
+      flexDirection: 'column',
       alignItems: 'center',
       justifyContent: 'center',
-      background: '#f0f2f5',
+      background: '#0d1117',
       padding: 24,
     }}>
-      <Card
-        style={{
-          width: 380,
-          boxShadow: '0 2px 8px rgba(0,0,0,0.09)',
-        }}
-      >
-        <Space direction="vertical" size="large" style={{ width: '100%' }}>
-          <div style={{ textAlign: 'center' }}>
-            <Title level={3} style={{ marginBottom: 4 }}>CheckBank</Title>
-            <Text type="secondary">Hệ thống quản lý giao dịch</Text>
-          </div>
+      {/* Logo */}
+      <GithubOutlined style={{ fontSize: 48, color: '#e6edf3', marginBottom: 24 }} />
+      
+      <Title level={4} style={{ color: '#e6edf3', marginBottom: 24, fontWeight: 300 }}>
+        Sign in to CheckBank
+      </Title>
 
-          <Form
-            name="login"
-            onFinish={onFinish}
-            autoComplete="off"
-            layout="vertical"
-            size="large"
+      {/* Login Box */}
+      <div style={{
+        width: 308,
+        padding: 16,
+        background: '#161b22',
+        border: '1px solid #30363d',
+        borderRadius: 6,
+      }}>
+        <Form
+          name="login"
+          onFinish={onFinish}
+          autoComplete="off"
+          layout="vertical"
+          requiredMark={false}
+        >
+          <Form.Item
+            label={<span style={{ color: '#e6edf3', fontWeight: 500 }}>Username</span>}
+            name="username"
+            rules={[{ required: true, message: 'Vui lòng nhập username' }]}
           >
-            <Form.Item
-              name="username"
-              rules={[{ required: true, message: 'Vui lòng nhập tên đăng nhập' }]}
+            <Input 
+              style={{ 
+                background: '#0d1117', 
+                borderColor: '#30363d',
+                color: '#e6edf3',
+              }} 
+            />
+          </Form.Item>
+
+          <Form.Item
+            label={
+              <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%' }}>
+                <span style={{ color: '#e6edf3', fontWeight: 500 }}>Password</span>
+                <Link style={{ fontSize: 12 }}>Forgot password?</Link>
+              </div>
+            }
+            name="password"
+            rules={[{ required: true, message: 'Vui lòng nhập password' }]}
+          >
+            <Input.Password 
+              style={{ 
+                background: '#0d1117', 
+                borderColor: '#30363d',
+                color: '#e6edf3',
+              }} 
+            />
+          </Form.Item>
+
+          <Form.Item style={{ marginBottom: 0 }}>
+            <Button 
+              type="primary" 
+              htmlType="submit" 
+              loading={loading} 
+              block
+              style={{
+                background: '#238636',
+                borderColor: '#238636',
+                fontWeight: 500,
+              }}
             >
-              <Input
-                prefix={<UserOutlined style={{ color: 'rgba(0,0,0,0.25)' }} />}
-                placeholder="Tên đăng nhập"
-              />
-            </Form.Item>
+              Sign in
+            </Button>
+          </Form.Item>
+        </Form>
+      </div>
 
-            <Form.Item
-              name="password"
-              rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
-            >
-              <Input.Password
-                prefix={<LockOutlined style={{ color: 'rgba(0,0,0,0.25)' }} />}
-                placeholder="Mật khẩu"
-              />
-            </Form.Item>
+      {/* Demo credentials */}
+      <div style={{
+        width: 308,
+        marginTop: 16,
+        padding: 16,
+        background: 'transparent',
+        border: '1px solid #30363d',
+        borderRadius: 6,
+        textAlign: 'center',
+      }}>
+        <Text style={{ color: '#8b949e', fontSize: 13 }}>
+          Demo account:{' '}
+          <Text code style={{ background: '#21262d', color: '#e6edf3' }}>demo / demo123</Text>
+        </Text>
+        <Divider style={{ margin: '8px 0', borderColor: '#30363d' }} />
+        <Text style={{ color: '#8b949e', fontSize: 13 }}>
+          Admin:{' '}
+          <Text code style={{ background: '#21262d', color: '#e6edf3' }}>admin / admin123</Text>
+        </Text>
+      </div>
 
-            <Form.Item style={{ marginBottom: 0 }}>
-              <Button type="primary" htmlType="submit" loading={loading} block>
-                Đăng nhập
-              </Button>
-            </Form.Item>
-          </Form>
-
-          <div style={{
-            textAlign: 'center',
-            padding: '12px',
-            background: '#fafafa',
-            borderRadius: 4,
-            border: '1px solid #f0f0f0',
-          }}>
-            <Text type="secondary" style={{ fontSize: 12 }}>
-              Demo: <Text code>demo / demo123</Text> hoặc <Text code>admin / admin123</Text>
-            </Text>
-          </div>
+      {/* Footer */}
+      <div style={{ marginTop: 40 }}>
+        <Space split={<Text style={{ color: '#30363d' }}>·</Text>}>
+          <Link style={{ fontSize: 12 }}>Terms</Link>
+          <Link style={{ fontSize: 12 }}>Privacy</Link>
+          <Link style={{ fontSize: 12 }}>Security</Link>
+          <Text style={{ color: '#8b949e', fontSize: 12 }}>Contact CheckBank</Text>
         </Space>
-      </Card>
+      </div>
     </div>
   );
 };
