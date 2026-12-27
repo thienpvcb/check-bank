@@ -1,75 +1,49 @@
-import { Card, Typography, Tag, Space, Row, Col, Grid } from 'antd';
+import { Card, Typography, Tag, Row, Col, Descriptions } from 'antd';
 import { 
   CheckCircleOutlined, 
-  BookOutlined,
+  UserOutlined,
   AuditOutlined,
   RightOutlined,
 } from '@ant-design/icons';
 import { useAuthContext } from '../../context/AuthContext';
 import { Link } from 'react-router-dom';
 
-const { Title, Text, Paragraph } = Typography;
-const { useBreakpoint } = Grid;
+const { Text } = Typography;
 
 const HomePage = () => {
   const { user } = useAuthContext();
-  const screens = useBreakpoint();
-  const isMobile = !screens.md;
 
   return (
     <div>
-      {/* Welcome section */}
-      <div style={{ marginBottom: isMobile ? 16 : 24 }}>
-        <Title level={4} style={{ marginBottom: 4, color: '#e6edf3', fontSize: isMobile ? 18 : 20 }}>
-          👋 Welcome, {user?.fullName?.split(' ').pop()}
-        </Title>
-        <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>
-          Here's what's happening with your account
-        </Text>
-      </div>
-
-      <Row gutter={[16, 16]}>
+      <Row gutter={[8, 8]}>
         {/* Profile Card */}
         <Col xs={24} lg={12}>
           <Card
             title={
-              <Space>
-                <BookOutlined />
-                <span>Profile</span>
-              </Space>
+              <span style={{ fontSize: 13 }}>
+                <UserOutlined style={{ marginRight: 8 }} />
+                Thông tin tài khoản
+              </span>
             }
-            style={{ height: '100%' }}
-            styles={{ 
-              header: { borderBottom: '1px solid #30363d' },
-              body: { padding: isMobile ? 16 : 24 },
-            }}
+            size="small"
           >
-            <Space direction="vertical" size="middle" style={{ width: '100%' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Username</Text>
-                <Text code>{user?.username}</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Full name</Text>
-                <Text style={{ fontSize: isMobile ? 12 : 14 }}>{user?.fullName}</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Email</Text>
-                <Text style={{ fontSize: isMobile ? 12 : 14 }}>{user?.email || '—'}</Text>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Role</Text>
-                <Tag color={user?.role === 'admin' ? 'red' : 'blue'} style={{ margin: 0 }}>
-                  {user?.role}
+            <Descriptions column={1} size="small" labelStyle={{ width: 100, fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
+              <Descriptions.Item label="Username">
+                <Text code style={{ fontSize: 12 }}>{user?.username}</Text>
+              </Descriptions.Item>
+              <Descriptions.Item label="Họ tên">{user?.fullName}</Descriptions.Item>
+              <Descriptions.Item label="Email">{user?.email || '—'}</Descriptions.Item>
+              <Descriptions.Item label="Vai trò">
+                <Tag color={user?.role === 'admin' ? 'red' : 'blue'} style={{ fontSize: 11 }}>
+                  {user?.role === 'admin' ? 'Quản trị viên' : 'Người dùng'}
                 </Tag>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Status</Text>
-                <Tag icon={<CheckCircleOutlined />} color="success" style={{ margin: 0 }}>
-                  Active
+              </Descriptions.Item>
+              <Descriptions.Item label="Trạng thái">
+                <Tag icon={<CheckCircleOutlined />} color="success" style={{ fontSize: 11 }}>
+                  Hoạt động
                 </Tag>
-              </div>
-            </Space>
+              </Descriptions.Item>
+            </Descriptions>
           </Card>
         </Col>
 
@@ -77,66 +51,52 @@ const HomePage = () => {
         <Col xs={24} lg={12}>
           <Card
             title={
-              <Space>
-                <AuditOutlined />
-                <span>Quick actions</span>
-              </Space>
+              <span style={{ fontSize: 13 }}>
+                <AuditOutlined style={{ marginRight: 8 }} />
+                Chức năng
+              </span>
             }
-            style={{ height: '100%' }}
-            styles={{ 
-              header: { borderBottom: '1px solid #30363d' },
-              body: { padding: isMobile ? 12 : 24 },
-            }}
+            size="small"
           >
-            <Space direction="vertical" size="small" style={{ width: '100%' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <Link to="/debt">
                 <div style={{
-                  padding: isMobile ? '10px 12px' : '12px 16px',
-                  background: '#21262d',
-                  borderRadius: 6,
-                  border: '1px solid #30363d',
+                  padding: '8px 12px',
+                  background: '#fafafa',
+                  border: '1px solid #d9d9d9',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   cursor: 'pointer',
                 }}>
                   <div>
-                    <Text strong style={{ color: '#e6edf3', fontSize: isMobile ? 13 : 14 }}>
-                      Đối soát dư nợ
-                    </Text>
-                    <Paragraph style={{ color: '#8b949e', margin: 0, fontSize: isMobile ? 11 : 12 }}>
-                      Xem và xử lý các giao dịch
-                    </Paragraph>
+                    <Text strong style={{ fontSize: 12 }}>Đối soát dư nợ</Text>
+                    <div style={{ fontSize: 11, color: '#888' }}>Xem danh sách giao dịch</div>
                   </div>
-                  <RightOutlined style={{ color: '#8b949e' }} />
+                  <RightOutlined style={{ color: '#999' }} />
                 </div>
               </Link>
 
               {user?.role === 'admin' && (
                 <Link to="/admin">
                   <div style={{
-                    padding: isMobile ? '10px 12px' : '12px 16px',
-                    background: '#21262d',
-                    borderRadius: 6,
-                    border: '1px solid #30363d',
+                    padding: '8px 12px',
+                    background: '#fff7e6',
+                    border: '1px solid #ffd591',
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     cursor: 'pointer',
                   }}>
                     <div>
-                      <Text strong style={{ color: '#e6edf3', fontSize: isMobile ? 13 : 14 }}>
-                        Admin Dashboard
-                      </Text>
-                      <Paragraph style={{ color: '#8b949e', margin: 0, fontSize: isMobile ? 11 : 12 }}>
-                        Quản lý hệ thống
-                      </Paragraph>
+                      <Text strong style={{ fontSize: 12, color: '#d46b08' }}>Quản trị hệ thống</Text>
+                      <div style={{ fontSize: 11, color: '#888' }}>CRUD dữ liệu (Admin only)</div>
                     </div>
-                    <RightOutlined style={{ color: '#8b949e' }} />
+                    <RightOutlined style={{ color: '#d46b08' }} />
                   </div>
                 </Link>
               )}
-            </Space>
+            </div>
           </Card>
         </Col>
       </Row>

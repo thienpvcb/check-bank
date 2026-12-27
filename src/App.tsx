@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ConfigProvider, theme } from 'antd';
+import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './components/Layout/MainLayout';
@@ -13,29 +13,18 @@ import AdminDebtManagement from './pages/Admin/DebtManagement';
 import DebtReconciliation from './pages/DebtReconciliation';
 import './index.css';
 
-// GitHub-style colors
-const githubColors = {
-  // Backgrounds
-  bgCanvas: '#0d1117',
-  bgDefault: '#161b22',
-  bgSubtle: '#21262d',
-  bgInset: '#010409',
-  
-  // Borders
-  borderDefault: '#30363d',
-  borderMuted: '#21262d',
-  
-  // Text
-  textPrimary: '#e6edf3',
-  textSecondary: '#8b949e',
-  textMuted: '#6e7681',
-  
-  // Accent
-  accentBlue: '#58a6ff',
-  accentGreen: '#3fb950',
-  accentRed: '#f85149',
-  accentOrange: '#d29922',
-  accentPurple: '#a371f7',
+// MISA-style classic ERP colors
+const erpColors = {
+  primary: '#1890ff',
+  headerBg: '#f0f0f0',
+  siderBg: '#ffffff',
+  bodyBg: '#f5f5f5',
+  borderColor: '#d9d9d9',
+  textPrimary: '#333333',
+  textSecondary: '#666666',
+  success: '#52c41a',
+  error: '#ff4d4f',
+  warning: '#faad14',
 };
 
 function App() {
@@ -43,94 +32,72 @@ function App() {
     <ConfigProvider
       locale={viVN}
       theme={{
-        algorithm: theme.darkAlgorithm,
         token: {
-          colorPrimary: githubColors.accentBlue,
-          colorSuccess: githubColors.accentGreen,
-          colorWarning: githubColors.accentOrange,
-          colorError: githubColors.accentRed,
-          colorInfo: githubColors.accentBlue,
+          colorPrimary: erpColors.primary,
+          colorSuccess: erpColors.success,
+          colorWarning: erpColors.warning,
+          colorError: erpColors.error,
           
-          colorBgContainer: githubColors.bgDefault,
-          colorBgElevated: githubColors.bgSubtle,
-          colorBgLayout: githubColors.bgCanvas,
-          colorBgSpotlight: githubColors.bgSubtle,
+          colorBgContainer: '#ffffff',
+          colorBgLayout: erpColors.bodyBg,
           
-          colorBorder: githubColors.borderDefault,
-          colorBorderSecondary: githubColors.borderMuted,
+          colorBorder: erpColors.borderColor,
+          colorBorderSecondary: '#e8e8e8',
           
-          colorText: githubColors.textPrimary,
-          colorTextSecondary: githubColors.textSecondary,
-          colorTextTertiary: githubColors.textMuted,
-          colorTextQuaternary: githubColors.textMuted,
+          colorText: erpColors.textPrimary,
+          colorTextSecondary: erpColors.textSecondary,
           
-          borderRadius: 6,
-          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif",
-          fontSize: 14,
-          
-          colorLink: githubColors.accentBlue,
-          colorLinkHover: githubColors.accentBlue,
+          borderRadius: 2,
+          fontFamily: "Segoe UI, Tahoma, Arial, sans-serif",
+          fontSize: 13,
         },
         components: {
           Layout: {
-            headerBg: githubColors.bgDefault,
-            siderBg: githubColors.bgCanvas,
-            bodyBg: githubColors.bgCanvas,
-            triggerBg: githubColors.bgSubtle,
+            headerBg: erpColors.headerBg,
+            siderBg: erpColors.siderBg,
+            bodyBg: erpColors.bodyBg,
+            headerHeight: 32,
+            headerPadding: '0 8px',
           },
           Menu: {
-            darkItemBg: 'transparent',
-            darkItemSelectedBg: githubColors.bgSubtle,
-            darkItemHoverBg: githubColors.bgSubtle,
-            darkItemColor: githubColors.textSecondary,
-            darkItemSelectedColor: githubColors.textPrimary,
-          },
-          Card: {
-            colorBgContainer: githubColors.bgDefault,
-            colorBorderSecondary: githubColors.borderDefault,
+            itemBg: 'transparent',
+            itemSelectedBg: '#e6f4ff',
+            itemHoverBg: '#f0f0f0',
+            itemColor: erpColors.textPrimary,
+            itemSelectedColor: erpColors.primary,
+            iconSize: 14,
+            fontSize: 13,
           },
           Table: {
-            headerBg: githubColors.bgSubtle,
-            headerColor: githubColors.textPrimary,
-            rowHoverBg: githubColors.bgSubtle,
-            colorBgContainer: githubColors.bgDefault,
-            borderColor: githubColors.borderDefault,
+            headerBg: '#fafafa',
+            headerColor: erpColors.textPrimary,
+            rowHoverBg: '#e6f4ff',
+            borderColor: erpColors.borderColor,
+            cellPaddingBlock: 4,
+            cellPaddingInline: 8,
+            fontSize: 12,
           },
           Button: {
-            defaultBg: githubColors.bgSubtle,
-            defaultBorderColor: githubColors.borderDefault,
-            defaultColor: githubColors.textPrimary,
-            primaryShadow: 'none',
-            defaultShadow: 'none',
+            borderRadius: 2,
+            controlHeight: 24,
+            fontSize: 12,
           },
           Input: {
-            colorBgContainer: githubColors.bgCanvas,
-            colorBorder: githubColors.borderDefault,
-            activeBorderColor: githubColors.accentBlue,
-            hoverBorderColor: githubColors.borderDefault,
+            borderRadius: 2,
+            controlHeight: 24,
           },
           Select: {
-            colorBgContainer: githubColors.bgCanvas,
-            colorBorder: githubColors.borderDefault,
-            optionSelectedBg: githubColors.bgSubtle,
+            borderRadius: 2,
+            controlHeight: 24,
           },
-          Modal: {
-            contentBg: githubColors.bgDefault,
-            headerBg: githubColors.bgDefault,
-          },
-          Descriptions: {
-            colorSplit: githubColors.borderDefault,
-            labelBg: githubColors.bgSubtle,
+          Card: {
+            borderRadius: 2,
           },
           Tag: {
-            defaultBg: githubColors.bgSubtle,
-            defaultColor: githubColors.textPrimary,
+            borderRadius: 2,
           },
-          Statistic: {
-            colorTextDescription: githubColors.textSecondary,
-          },
-          Dropdown: {
-            colorBgElevated: githubColors.bgDefault,
+          Modal: {
+            borderRadius: 4,
           },
         },
       }}

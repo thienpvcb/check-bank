@@ -1,14 +1,14 @@
 import { useState, useEffect } from 'react';
-import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography, Drawer } from 'antd';
+import { Layout, Menu, Button, Dropdown, Space, Typography, Drawer } from 'antd';
 import {
   DashboardOutlined,
   LogoutOutlined,
   HomeOutlined,
-  MenuFoldOutlined,
-  MenuUnfoldOutlined,
-  GithubOutlined,
-  CloseOutlined,
+  MenuOutlined,
   AuditOutlined,
+  UserOutlined,
+  SettingOutlined,
+  DownOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -27,9 +27,6 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 768);
-      if (window.innerWidth < 768) {
-        setCollapsed(true);
-      }
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
@@ -56,96 +53,82 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
     {
       key: 'info',
       label: (
-        <div style={{ padding: '4px 0' }}>
+        <div style={{ padding: '4px 0', borderBottom: '1px solid #e8e8e8', marginBottom: 4 }}>
           <div style={{ fontWeight: 600 }}>{user?.fullName}</div>
-          <div style={{ fontSize: 12, color: '#8b949e' }}>{user?.username}</div>
+          <div style={{ fontSize: 11, color: '#888' }}>Quản trị viên</div>
         </div>
       ),
       disabled: true,
     },
-    { type: 'divider' as const },
     {
       key: 'logout',
       icon: <LogoutOutlined />,
-      label: 'Sign out',
+      label: 'Đăng xuất',
       onClick: handleLogout,
-      danger: true,
     },
   ];
 
   const sidebarContent = (
-    <>
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
+      {/* Logo */}
       <div style={{
-        height: 60,
+        height: 40,
         display: 'flex',
         alignItems: 'center',
-        justifyContent: isMobile ? 'space-between' : (collapsed ? 'center' : 'flex-start'),
-        padding: isMobile ? '0 16px' : (collapsed ? 0 : '0 16px'),
-        borderBottom: '1px solid #30363d',
-        gap: 10,
+        padding: '0 12px',
+        borderBottom: '1px solid #e8e8e8',
+        background: 'linear-gradient(to bottom, #1890ff 0%, #096dd9 100%)',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <GithubOutlined style={{ fontSize: 28, color: '#e6edf3' }} />
-          {(!collapsed || isMobile) && (
-            <Text strong style={{ color: '#e6edf3', fontSize: 18 }}>
-              Admin
-            </Text>
-          )}
-        </div>
-        {isMobile && (
-          <Button
-            type="text"
-            icon={<CloseOutlined />}
-            onClick={() => setDrawerOpen(false)}
-            style={{ color: '#8b949e' }}
-          />
-        )}
+        <SettingOutlined style={{ fontSize: 16, color: '#fff', marginRight: 8 }} />
+        <Text strong style={{ fontSize: 13, color: '#fff' }}>Admin Panel</Text>
       </div>
+      
+      {/* Menu */}
       <Menu
-        theme="dark"
         mode="inline"
         selectedKeys={[location.pathname]}
         items={menuItems}
         style={{ 
+          flex: 1,
           borderRight: 0,
-          padding: '8px',
-          background: 'transparent',
+          fontSize: 13,
         }}
       />
-    </>
+    </div>
   );
 
   return (
     <Layout style={{ minHeight: '100vh' }}>
+      {/* Desktop Sidebar */}
       {!isMobile && (
         <Sider
-          trigger={null}
-          collapsible
+          width={180}
+          collapsedWidth={50}
           collapsed={collapsed}
-          width={240}
-          collapsedWidth={80}
           style={{
+            background: '#fff',
+            borderRight: '1px solid #d9d9d9',
             overflow: 'auto',
             height: '100vh',
             position: 'fixed',
             left: 0,
             top: 0,
             bottom: 0,
-            borderRight: '1px solid #30363d',
           }}
         >
           {sidebarContent}
         </Sider>
       )}
 
+      {/* Mobile Drawer */}
       {isMobile && (
         <Drawer
           placement="left"
           open={drawerOpen}
           onClose={() => setDrawerOpen(false)}
-          width={280}
+          width={200}
           styles={{
-            body: { padding: 0, background: '#0d1117' },
+            body: { padding: 0 },
             header: { display: 'none' },
           }}
         >
@@ -153,71 +136,72 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
         </Drawer>
       )}
 
-      <Layout style={{ 
-        marginLeft: isMobile ? 0 : (collapsed ? 80 : 240), 
-        transition: 'margin-left 0.2s' 
-      }}>
+      <Layout style={{ marginLeft: isMobile ? 0 : (collapsed ? 50 : 180) }}>
+        {/* Header - Toolbar style */}
         <Header style={{
-          padding: '0 16px',
+          padding: '0 8px',
+          background: 'linear-gradient(to bottom, #f8f8f8 0%, #e8e8e8 100%)',
+          borderBottom: '1px solid #d9d9d9',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          borderBottom: '1px solid #30363d',
+          height: 36,
           position: 'sticky',
           top: 0,
           zIndex: 10,
-          height: 60,
         }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Button
-              type="text"
-              icon={isMobile ? <MenuUnfoldOutlined /> : (collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />)}
-              onClick={() => isMobile ? setDrawerOpen(true) : setCollapsed(!collapsed)}
-              style={{ color: '#8b949e' }}
-            />
-            {isMobile && (
-              <Text strong style={{ color: '#e6edf3', fontSize: 16 }}>
-                Admin
-              </Text>
+          <Space size={4}>
+            {isMobile ? (
+              <Button
+                size="small"
+                icon={<MenuOutlined />}
+                onClick={() => setDrawerOpen(true)}
+                style={{ border: '1px solid #d9d9d9' }}
+              />
+            ) : (
+              <Button
+                size="small"
+                onClick={() => setCollapsed(!collapsed)}
+                style={{ border: '1px solid #d9d9d9', fontSize: 11 }}
+              >
+                {collapsed ? '»' : '«'}
+              </Button>
             )}
-          </div>
-
-          <Space size="small">
-            {!isMobile && (
-              <span style={{
-                background: '#f85149',
-                color: '#fff',
-                padding: '2px 8px',
-                borderRadius: 20,
-                fontSize: 11,
-                fontWeight: 600,
-              }}>
-                Admin Panel
-              </span>
-            )}
-            <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
-              <Space style={{ cursor: 'pointer' }}>
-                <Avatar 
-                  size={32} 
-                  style={{ 
-                    backgroundColor: '#21262d',
-                    color: '#e6edf3',
-                    border: '1px solid #30363d',
-                  }}
-                >
-                  {user?.fullName?.[0]}
-                </Avatar>
-              </Space>
-            </Dropdown>
+            <Text strong style={{ fontSize: 12, color: '#c00' }}>ADMIN</Text>
+            <Text style={{ fontSize: 12, color: '#666' }}>
+              {location.pathname === '/admin' && '- Dashboard'}
+              {location.pathname === '/admin/debts' && '- Quản lý dư nợ'}
+            </Text>
           </Space>
+
+          <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
+            <Button size="small" style={{ border: '1px solid #d9d9d9' }}>
+              <Space size={4}>
+                <UserOutlined />
+                <span style={{ fontSize: 12 }}>{user?.fullName?.split(' ').pop()}</span>
+                <DownOutlined style={{ fontSize: 10 }} />
+              </Space>
+            </Button>
+          </Dropdown>
         </Header>
 
+        {/* Content */}
         <Content style={{ 
-          padding: isMobile ? 16 : 24, 
-          minHeight: 'calc(100vh - 60px)',
+          padding: 8,
+          background: '#f5f5f5',
+          minHeight: 'calc(100vh - 36px - 22px)',
         }}>
           {children}
         </Content>
+
+        {/* Status bar */}
+        <div className="status-bar">
+          <Space split={<span style={{ color: '#ccc' }}>|</span>} size={12}>
+            <span style={{ color: '#c00', fontWeight: 500 }}>Admin Mode</span>
+            <span>User: {user?.username}</span>
+            <span>{new Date().toLocaleDateString('vi-VN')}</span>
+          </Space>
+        </div>
       </Layout>
     </Layout>
   );
