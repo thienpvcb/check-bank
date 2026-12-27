@@ -17,6 +17,14 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Prevent zoom on input focus (iOS) */
+@media screen and (max-width: 767px) {
+  input, select, textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* GitHub scrollbar */
@@ -47,6 +55,7 @@ code, .ant-typography code {
   padding: 2px 6px !important;
   font-size: 12px !important;
   color: #e6edf3 !important;
+  word-break: break-all;
 }
 
 /* Links */
@@ -117,4 +126,32 @@ a:hover {
 /* Avatar */
 .ant-avatar {
   border: 2px solid #30363d;
+}
+
+/* Drawer for mobile */
+.ant-drawer-body {
+  padding: 0 !important;
+}
+
+/* Mobile table */
+@media screen and (max-width: 767px) {
+  .ant-table-cell {
+    padding: 8px !important;
+  }
+  
+  .ant-card-body {
+    padding: 12px !important;
+  }
+  
+  .ant-pagination {
+    margin: 8px 0 !important;
+  }
+  
+  .ant-pagination-item,
+  .ant-pagination-prev,
+  .ant-pagination-next {
+    min-width: 28px !important;
+    height: 28px !important;
+    line-height: 26px !important;
+  }
 }

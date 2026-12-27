@@ -1,4 +1,4 @@
-import { Card, Typography, Tag, Space, Statistic, Row, Col } from 'antd';
+import { Card, Typography, Tag, Space, Statistic, Row, Col, Grid } from 'antd';
 import { 
   UserOutlined, 
   CheckCircleOutlined, 
@@ -8,60 +8,63 @@ import {
 import { useAuthContext } from '../../context/AuthContext';
 
 const { Title, Text } = Typography;
+const { useBreakpoint } = Grid;
 
 const AdminDashboard = () => {
   const { user } = useAuthContext();
+  const screens = useBreakpoint();
+  const isMobile = !screens.md;
 
   return (
     <div>
-      <div style={{ marginBottom: 24 }}>
-        <Title level={4} style={{ marginBottom: 4, color: '#e6edf3' }}>
+      <div style={{ marginBottom: isMobile ? 16 : 24 }}>
+        <Title level={4} style={{ marginBottom: 4, color: '#e6edf3', fontSize: isMobile ? 18 : 20 }}>
           Dashboard
         </Title>
-        <Text style={{ color: '#8b949e' }}>
+        <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>
           System overview and management
         </Text>
       </div>
 
       {/* Stats */}
-      <Row gutter={[16, 16]} style={{ marginBottom: 24 }}>
+      <Row gutter={[12, 12]} style={{ marginBottom: isMobile ? 16 : 24 }}>
         <Col xs={12} sm={6}>
-          <Card size="small">
+          <Card size="small" styles={{ body: { padding: isMobile ? 12 : 24 } }}>
             <Statistic
-              title={<Text style={{ color: '#8b949e' }}>Total users</Text>}
+              title={<Text style={{ color: '#8b949e', fontSize: isMobile ? 10 : 12 }}>Total users</Text>}
               value={2}
               prefix={<UserOutlined style={{ color: '#58a6ff' }} />}
-              valueStyle={{ color: '#e6edf3' }}
+              valueStyle={{ color: '#e6edf3', fontSize: isMobile ? 20 : 24 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
+          <Card size="small" styles={{ body: { padding: isMobile ? 12 : 24 } }}>
             <Statistic
-              title={<Text style={{ color: '#8b949e' }}>Active</Text>}
+              title={<Text style={{ color: '#8b949e', fontSize: isMobile ? 10 : 12 }}>Active</Text>}
               value={2}
               prefix={<CheckCircleOutlined style={{ color: '#3fb950' }} />}
-              valueStyle={{ color: '#e6edf3' }}
+              valueStyle={{ color: '#e6edf3', fontSize: isMobile ? 20 : 24 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
+          <Card size="small" styles={{ body: { padding: isMobile ? 12 : 24 } }}>
             <Statistic
-              title={<Text style={{ color: '#8b949e' }}>System</Text>}
+              title={<Text style={{ color: '#8b949e', fontSize: isMobile ? 10 : 12 }}>System</Text>}
               value="OK"
               prefix={<DatabaseOutlined style={{ color: '#3fb950' }} />}
-              valueStyle={{ color: '#e6edf3', fontSize: 24 }}
+              valueStyle={{ color: '#e6edf3', fontSize: isMobile ? 18 : 24 }}
             />
           </Card>
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
+          <Card size="small" styles={{ body: { padding: isMobile ? 12 : 24 } }}>
             <Statistic
-              title={<Text style={{ color: '#8b949e' }}>Uptime</Text>}
+              title={<Text style={{ color: '#8b949e', fontSize: isMobile ? 10 : 12 }}>Uptime</Text>}
               value="99.9%"
               prefix={<ClockCircleOutlined style={{ color: '#a371f7' }} />}
-              valueStyle={{ color: '#e6edf3', fontSize: 24 }}
+              valueStyle={{ color: '#e6edf3', fontSize: isMobile ? 18 : 24 }}
             />
           </Card>
         </Col>
@@ -70,29 +73,32 @@ const AdminDashboard = () => {
       {/* Admin Info */}
       <Card
         title="Admin Information"
-        styles={{ header: { borderBottom: '1px solid #30363d' } }}
+        styles={{ 
+          header: { borderBottom: '1px solid #30363d' },
+          body: { padding: isMobile ? 16 : 24 },
+        }}
       >
         <Space direction="vertical" size="middle" style={{ width: '100%' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#8b949e' }}>Username</Text>
+            <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Username</Text>
             <Text code>{user?.username}</Text>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#8b949e' }}>Full name</Text>
-            <Text>{user?.fullName}</Text>
+            <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Full name</Text>
+            <Text style={{ fontSize: isMobile ? 12 : 14 }}>{user?.fullName}</Text>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#8b949e' }}>Email</Text>
-            <Text>{user?.email || '—'}</Text>
+            <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Email</Text>
+            <Text style={{ fontSize: isMobile ? 12 : 14 }}>{user?.email || '—'}</Text>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#8b949e' }}>Role</Text>
+            <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>Role</Text>
             <Tag color="red" style={{ margin: 0 }}>Administrator</Tag>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <Text style={{ color: '#8b949e' }}>System status</Text>
+            <Text style={{ color: '#8b949e', fontSize: isMobile ? 12 : 14 }}>System status</Text>
             <Tag icon={<CheckCircleOutlined />} color="success" style={{ margin: 0 }}>
-              All systems operational
+              Operational
             </Tag>
           </div>
         </Space>

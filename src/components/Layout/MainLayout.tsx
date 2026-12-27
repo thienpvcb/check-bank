@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography } from 'antd';
+import { useState, useEffect } from 'react';
+import { Layout, Menu, Button, Dropdown, Avatar, Space, Typography, Drawer } from 'antd';
 import {
   HomeOutlined,
   LogoutOutlined,
@@ -8,6 +8,7 @@ import {
   MenuUnfoldOutlined,
   AuditOutlined,
   GithubOutlined,
+  CloseOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -21,9 +22,29 @@ interface MainLayoutProps {
 
 const MainLayout = ({ children }: MainLayoutProps) => {
   const [collapsed, setCollapsed] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthContext();
+
+  // Detect mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+      if (window.innerWidth < 768) {
+        setCollapsed(true);
+      }
+    };
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  // Close drawer on route change
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -61,55 +82,94 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     },
   ];
 
-  return (
-    <Layout style={{ minHeight: '100vh' }}>
-      <Sider
-        trigger={null}
-        collapsible
-        collapsed={collapsed}
-        width={240}
-        style={{
-          overflow: 'auto',
-          height: '100vh',
-          position: 'fixed',
-          left: 0,
-          top: 0,
-          bottom: 0,
-          borderRight: '1px solid #30363d',
-        }}
-      >
-        <div style={{
-          height: 60,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: collapsed ? 'center' : 'flex-start',
-          padding: collapsed ? 0 : '0 16px',
-          borderBottom: '1px solid #30363d',
-          gap: 10,
-        }}>
+  const sidebarContent = (
+    <>
+      <div style={{
+        height: 60,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: isMobile ? 'space-between' : (collapsed ? 'center' : 'flex-start'),
+        padding: isMobile ? '0 16px' : (collapsed ? 0 : '0 16px'),
+        borderBottom: '1px solid #30363d',
+        gap: 10,
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <GithubOutlined style={{ fontSize: 28, color: '#e6edf3' }} />
-          {!collapsed && (
+          {(!collapsed || isMobile) && (
             <Text strong style={{ color: '#e6edf3', fontSize: 18 }}>
               CheckBank
             </Text>
           )}
         </div>
-        <Menu
-          theme="dark"
-          mode="inline"
-          selectedKeys={[location.pathname]}
-          items={menuItems}
-          style={{ 
-            borderRight: 0,
-            padding: '8px',
-            background: 'transparent',
-          }}
-        />
-      </Sider>
+        {isMobile && (
+          <Button
+            type="text"
+            icon={<CloseOutlined />}
+            onClick={() => setDrawerOpen(false)}
+            style={{ color: '#8b949e' }}
+          />
+        )}
+      </div>
+      <Menu
+        theme="dark"
+        mode="inline"
+        selectedKeys={[location.pathname]}
+        items={menuItems}
+        style={{ 
+          borderRight: 0,
+          padding: '8px',
+          background: 'transparent',
+        }}
+      />
+    </>
+  );
 
-      <Layout style={{ marginLeft: collapsed ? 80 : 240, transition: 'margin-left 0.2s' }}>
+  return (
+    <Layout style={{ minHeight: '100vh' }}>
+      {/* Desktop Sidebar */}
+      {!isMobile && (
+        <Sider
+          trigger={null}
+          collapsible
+          collapsed={collapsed}
+          width={240}
+          collapsedWidth={80}
+          style={{
+            overflow: 'auto',
+            height: '100vh',
+            position: 'fixed',
+            left: 0,
+            top: 0,
+            bottom: 0,
+            borderRight: '1px solid #30363d',
+          }}
+        >
+          {sidebarContent}
+        </Sider>
+      )}
+
+      {/* Mobile Drawer */}
+      {isMobile && (
+        <Drawer
+          placement="left"
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          width={280}
+          styles={{
+            body: { padding: 0, background: '#0d1117' },
+            header: { display: 'none' },
+          }}
+        >
+          {sidebarContent}
+        </Drawer>
+      )}
+
+      <Layout style={{ 
+        marginLeft: isMobile ? 0 : (collapsed ? 80 : 240), 
+        transition: 'margin-left 0.2s' 
+      }}>
         <Header style={{
-          padding: '0 24px',
+          padding: '0 16px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -119,29 +179,33 @@ const MainLayout = ({ children }: MainLayoutProps) => {
           zIndex: 10,
           height: 60,
         }}>
-          <Button
-            type="text"
-            icon={collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />}
-            onClick={() => setCollapsed(!collapsed)}
-            style={{ color: '#8b949e' }}
-          />
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Button
+              type="text"
+              icon={isMobile ? <MenuUnfoldOutlined /> : (collapsed ? <MenuUnfoldOutlined /> : <MenuFoldOutlined />)}
+              onClick={() => isMobile ? setDrawerOpen(true) : setCollapsed(!collapsed)}
+              style={{ color: '#8b949e' }}
+            />
+            {isMobile && (
+              <Text strong style={{ color: '#e6edf3', fontSize: 16 }}>
+                CheckBank
+              </Text>
+            )}
+          </div>
 
-          <Space size="middle">
-            <Text style={{ color: '#8b949e', fontSize: 12 }}>
-              {user?.role === 'admin' && (
-                <span style={{
-                  background: '#238636',
-                  color: '#fff',
-                  padding: '2px 8px',
-                  borderRadius: 20,
-                  fontSize: 11,
-                  fontWeight: 600,
-                  marginRight: 8,
-                }}>
-                  Admin
-                </span>
-              )}
-            </Text>
+          <Space size="small">
+            {user?.role === 'admin' && !isMobile && (
+              <span style={{
+                background: '#238636',
+                color: '#fff',
+                padding: '2px 8px',
+                borderRadius: 20,
+                fontSize: 11,
+                fontWeight: 600,
+              }}>
+                Admin
+              </span>
+            )}
             <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
               <Space style={{ cursor: 'pointer' }}>
                 <Avatar 
@@ -160,8 +224,8 @@ const MainLayout = ({ children }: MainLayoutProps) => {
         </Header>
 
         <Content style={{ 
-          margin: 24, 
-          minHeight: 'calc(100vh - 60px - 48px)',
+          padding: isMobile ? 16 : 24, 
+          minHeight: 'calc(100vh - 60px)',
         }}>
           {children}
         </Content>
