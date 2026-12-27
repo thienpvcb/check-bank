@@ -9,6 +9,7 @@ import AdminRoute from './components/AdminRoute';
 import LoginPage from './pages/Login';
 import HomePage from './pages/Home';
 import AdminDashboard from './pages/Admin/Dashboard';
+import AdminDebtManagement from './pages/Admin/DebtManagement';
 import DebtReconciliation from './pages/DebtReconciliation';
 import './index.css';
 
@@ -148,6 +149,7 @@ function App() {
                   <AdminLayout>
                     <Routes>
                       <Route path="/" element={<AdminDashboard />} />
+                      <Route path="/debts" element={<AdminDebtManagement />} />
                     </Routes>
                   </AdminLayout>
                 </AdminRoute>

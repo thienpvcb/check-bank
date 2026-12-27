@@ -8,6 +8,7 @@ import {
   MenuUnfoldOutlined,
   GithubOutlined,
   CloseOutlined,
+  AuditOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -46,6 +47,8 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
 
   const menuItems = [
     { key: '/admin', icon: <DashboardOutlined />, label: <Link to="/admin">Dashboard</Link> },
+    { key: '/admin/debts', icon: <AuditOutlined />, label: <Link to="/admin/debts">Quản lý dư nợ</Link> },
+    { type: 'divider' as const },
     { key: '/', icon: <HomeOutlined />, label: <Link to="/">User Portal</Link> },
   ];
 
