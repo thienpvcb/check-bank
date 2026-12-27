@@ -357,8 +357,6 @@ const DebtManagement = () => {
               style={{ width: '100%' }}
               placeholder="500000"
               min={0}
-              formatter={(value) => `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={(value) => Number(value?.replace(/,/g, '') || 0)}
             />
           </Form.Item>
         </Col>
