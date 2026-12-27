@@ -26,3 +26,9 @@ npm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+
+
+# Misc artifacts
+check-bank-server@1.0.0
+node
+npm
