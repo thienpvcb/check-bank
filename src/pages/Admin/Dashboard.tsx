@@ -1,89 +1,141 @@
-import { Card, Typography, Tag, Statistic, Row, Col, Descriptions } from 'antd';
+import { Card, Typography, Row, Col, Space, Tag } from 'antd';
 import { 
   UserOutlined, 
   CheckCircleOutlined, 
   DatabaseOutlined,
   ClockCircleOutlined,
-  DashboardOutlined,
+  ArrowUpOutlined,
 } from '@ant-design/icons';
 import { useAuthContext } from '../../context/AuthContext';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
+
+const StatCard = ({ 
+  title, 
+  value, 
+  icon, 
+  color, 
+  trend 
+}: { 
+  title: string; 
+  value: string | number; 
+  icon: React.ReactNode; 
+  color: string;
+  trend?: string;
+}) => (
+  <Card className="stat-card">
+    <Space align="start" style={{ width: '100%', justifyContent: 'space-between' }}>
+      <div>
+        <Text type="secondary" style={{ fontSize: 13 }}>{title}</Text>
+        <Title level={3} style={{ margin: '4px 0 0' }}>{value}</Title>
+        {trend && (
+          <Space size={4} style={{ marginTop: 4 }}>
+            <ArrowUpOutlined style={{ color: '#16a34a', fontSize: 12 }} />
+            <Text style={{ color: '#16a34a', fontSize: 12 }}>{trend}</Text>
+          </Space>
+        )}
+      </div>
+      <div style={{
+        width: 48,
+        height: 48,
+        borderRadius: 12,
+        background: color,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        opacity: 0.9,
+      }}>
+        {icon}
+      </div>
+    </Space>
+  </Card>
+);
 
 const AdminDashboard = () => {
   const { user } = useAuthContext();
 
   return (
     <div>
+      <div className="page-header">
+        <Title level={3} style={{ marginBottom: 4 }}>Dashboard</Title>
+        <Text type="secondary">Tổng quan hệ thống</Text>
+      </div>
+
       {/* Stats */}
-      <Row gutter={[8, 8]} style={{ marginBottom: 8 }}>
+      <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
         <Col xs={12} sm={6}>
-          <Card size="small">
-            <Statistic
-              title={<Text style={{ fontSize: 11 }}>Tổng users</Text>}
-              value={2}
-              prefix={<UserOutlined style={{ color: '#1890ff' }} />}
-              valueStyle={{ fontSize: 18 }}
-            />
-          </Card>
+          <StatCard
+            title="Tổng users"
+            value={2}
+            icon={<UserOutlined style={{ color: '#fff', fontSize: 20 }} />}
+            color="linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)"
+            trend="+12%"
+          />
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
-            <Statistic
-              title={<Text style={{ fontSize: 11 }}>Đang hoạt động</Text>}
-              value={2}
-              prefix={<CheckCircleOutlined style={{ color: '#52c41a' }} />}
-              valueStyle={{ fontSize: 18 }}
-            />
-          </Card>
+          <StatCard
+            title="Đang hoạt động"
+            value={2}
+            icon={<CheckCircleOutlined style={{ color: '#fff', fontSize: 20 }} />}
+            color="linear-gradient(135deg, #22c55e 0%, #16a34a 100%)"
+          />
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
-            <Statistic
-              title={<Text style={{ fontSize: 11 }}>Hệ thống</Text>}
-              value="OK"
-              prefix={<DatabaseOutlined style={{ color: '#52c41a' }} />}
-              valueStyle={{ fontSize: 18 }}
-            />
-          </Card>
+          <StatCard
+            title="Hệ thống"
+            value="OK"
+            icon={<DatabaseOutlined style={{ color: '#fff', fontSize: 20 }} />}
+            color="linear-gradient(135deg, #a855f7 0%, #9333ea 100%)"
+          />
         </Col>
         <Col xs={12} sm={6}>
-          <Card size="small">
-            <Statistic
-              title={<Text style={{ fontSize: 11 }}>Uptime</Text>}
-              value="99.9%"
-              prefix={<ClockCircleOutlined style={{ color: '#722ed1' }} />}
-              valueStyle={{ fontSize: 18 }}
-            />
-          </Card>
+          <StatCard
+            title="Uptime"
+            value="99.9%"
+            icon={<ClockCircleOutlined style={{ color: '#fff', fontSize: 20 }} />}
+            color="linear-gradient(135deg, #f59e0b 0%, #d97706 100%)"
+          />
         </Col>
       </Row>
 
       {/* Admin Info */}
-      <Card
-        title={
-          <span style={{ fontSize: 13 }}>
-            <DashboardOutlined style={{ marginRight: 8 }} />
-            Thông tin Admin
-          </span>
-        }
-        size="small"
-      >
-        <Descriptions column={1} size="small" labelStyle={{ width: 120, fontSize: 12 }} contentStyle={{ fontSize: 12 }}>
-          <Descriptions.Item label="Username">
-            <Text code style={{ fontSize: 12 }}>{user?.username}</Text>
-          </Descriptions.Item>
-          <Descriptions.Item label="Họ tên">{user?.fullName}</Descriptions.Item>
-          <Descriptions.Item label="Email">{user?.email || '—'}</Descriptions.Item>
-          <Descriptions.Item label="Vai trò">
-            <Tag color="red" style={{ fontSize: 11 }}>Quản trị viên</Tag>
-          </Descriptions.Item>
-          <Descriptions.Item label="Hệ thống">
-            <Tag icon={<CheckCircleOutlined />} color="success" style={{ fontSize: 11 }}>
-              Hoạt động bình thường
-            </Tag>
-          </Descriptions.Item>
-        </Descriptions>
+      <Card>
+        <Space align="start" size={16}>
+          <div style={{
+            width: 48,
+            height: 48,
+            borderRadius: 12,
+            background: 'linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <UserOutlined style={{ color: '#fff', fontSize: 20 }} />
+          </div>
+          <div style={{ flex: 1 }}>
+            <Text type="secondary" style={{ fontSize: 12 }}>Thông tin Admin</Text>
+            <Title level={5} style={{ margin: '4px 0 12px' }}>{user?.fullName}</Title>
+            
+            <Space direction="vertical" size={8}>
+              <Space>
+                <Text type="secondary">Username:</Text>
+                <Text strong>{user?.username}</Text>
+              </Space>
+              <Space>
+                <Text type="secondary">Email:</Text>
+                <Text>{user?.email || '—'}</Text>
+              </Space>
+              <Space>
+                <Text type="secondary">Vai trò:</Text>
+                <Tag color="red">Administrator</Tag>
+              </Space>
+              <Space>
+                <Text type="secondary">Hệ thống:</Text>
+                <Tag icon={<CheckCircleOutlined />} color="success">Hoạt động bình thường</Tag>
+              </Space>
+            </Space>
+          </div>
+        </Space>
       </Card>
     </div>
   );

@@ -13,91 +13,60 @@ import AdminDebtManagement from './pages/Admin/DebtManagement';
 import DebtReconciliation from './pages/DebtReconciliation';
 import './index.css';
 
-// MISA-style classic ERP colors
-const erpColors = {
-  primary: '#1890ff',
-  headerBg: '#f0f0f0',
-  siderBg: '#ffffff',
-  bodyBg: '#f5f5f5',
-  borderColor: '#d9d9d9',
-  textPrimary: '#333333',
-  textSecondary: '#666666',
-  success: '#52c41a',
-  error: '#ff4d4f',
-  warning: '#faad14',
-};
-
 function App() {
   return (
     <ConfigProvider
       locale={viVN}
       theme={{
         token: {
-          colorPrimary: erpColors.primary,
-          colorSuccess: erpColors.success,
-          colorWarning: erpColors.warning,
-          colorError: erpColors.error,
+          colorPrimary: '#2563eb',
+          colorSuccess: '#16a34a',
+          colorWarning: '#d97706',
+          colorError: '#dc2626',
           
           colorBgContainer: '#ffffff',
-          colorBgLayout: erpColors.bodyBg,
+          colorBgLayout: '#f8fafc',
           
-          colorBorder: erpColors.borderColor,
-          colorBorderSecondary: '#e8e8e8',
+          colorBorder: '#e2e8f0',
+          colorBorderSecondary: '#f1f5f9',
           
-          colorText: erpColors.textPrimary,
-          colorTextSecondary: erpColors.textSecondary,
+          colorText: '#1e293b',
+          colorTextSecondary: '#64748b',
           
-          borderRadius: 2,
-          fontFamily: "Segoe UI, Tahoma, Arial, sans-serif",
-          fontSize: 13,
+          borderRadius: 8,
+          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+          fontSize: 14,
         },
         components: {
           Layout: {
-            headerBg: erpColors.headerBg,
-            siderBg: erpColors.siderBg,
-            bodyBg: erpColors.bodyBg,
-            headerHeight: 32,
-            headerPadding: '0 8px',
+            headerBg: '#ffffff',
+            siderBg: '#1e293b',
+            bodyBg: '#f8fafc',
           },
           Menu: {
-            itemBg: 'transparent',
-            itemSelectedBg: '#e6f4ff',
-            itemHoverBg: '#f0f0f0',
-            itemColor: erpColors.textPrimary,
-            itemSelectedColor: erpColors.primary,
-            iconSize: 14,
-            fontSize: 13,
+            darkItemBg: 'transparent',
+            darkItemSelectedBg: 'rgba(255,255,255,0.1)',
+            darkItemHoverBg: 'rgba(255,255,255,0.05)',
+            darkItemColor: '#94a3b8',
+            darkItemSelectedColor: '#ffffff',
           },
           Table: {
-            headerBg: '#fafafa',
-            headerColor: erpColors.textPrimary,
-            rowHoverBg: '#e6f4ff',
-            borderColor: erpColors.borderColor,
-            cellPaddingBlock: 4,
-            cellPaddingInline: 8,
-            fontSize: 12,
-          },
-          Button: {
-            borderRadius: 2,
-            controlHeight: 24,
-            fontSize: 12,
-          },
-          Input: {
-            borderRadius: 2,
-            controlHeight: 24,
-          },
-          Select: {
-            borderRadius: 2,
-            controlHeight: 24,
+            headerBg: '#f8fafc',
+            headerColor: '#475569',
+            rowHoverBg: '#f1f5f9',
+            borderColor: '#e2e8f0',
           },
           Card: {
-            borderRadius: 2,
+            borderRadiusLG: 12,
           },
-          Tag: {
-            borderRadius: 2,
+          Button: {
+            borderRadius: 6,
           },
-          Modal: {
-            borderRadius: 4,
+          Input: {
+            borderRadius: 6,
+          },
+          Select: {
+            borderRadius: 6,
           },
         },
       }}
@@ -105,10 +74,8 @@ function App() {
       <BrowserRouter>
         <AuthProvider>
           <Routes>
-            {/* Public */}
             <Route path="/login" element={<LoginPage />} />
 
-            {/* Admin — role=admin only */}
             <Route
               path="/admin/*"
               element={
@@ -123,7 +90,6 @@ function App() {
               }
             />
 
-            {/* User portal */}
             <Route
               path="/*"
               element={
