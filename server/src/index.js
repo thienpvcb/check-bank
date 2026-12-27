@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 
 import authRoutes from './routes/auth.js';
+import debtsRoutes from './routes/debts.js';
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
@@ -36,6 +37,7 @@ if (process.env.NODE_ENV !== 'production') {
 
 // ── Routes ───────────────────────────────────────────────────
 app.use('/api/auth', authRoutes);
+app.use('/api/debts', debtsRoutes);
 
 // Health check
 app.get('/health', (_req, res) => {
@@ -69,5 +71,9 @@ app.listen(PORT, () => {
   console.log('  POST /api/auth/login');
   console.log('  GET  /api/auth/me');
   console.log('  POST /api/auth/logout');
+  console.log('');
+  console.log('  GET  /api/debts');
+  console.log('  POST /api/debts (admin)');
+  console.log('  PUT  /api/debts/:id/process (admin)');
   console.log('');
 });

@@ -1,5 +1,5 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ConfigProvider, theme } from 'antd';
+import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import { AuthProvider } from './context/AuthContext';
 import MainLayout from './components/Layout/MainLayout';
@@ -9,6 +9,7 @@ import AdminRoute from './components/AdminRoute';
 import LoginPage from './pages/Login';
 import HomePage from './pages/Home';
 import AdminDashboard from './pages/Admin/Dashboard';
+import DebtReconciliation from './pages/DebtReconciliation';
 import './index.css';
 
 function App() {
@@ -16,49 +17,41 @@ function App() {
     <ConfigProvider
       locale={viVN}
       theme={{
-        algorithm: theme.darkAlgorithm,
         token: {
-          colorPrimary: '#4f8ef7',
-          colorBgContainer: '#182230',
-          colorBgElevated: '#1e2d40',
-          colorBgLayout: '#0f1923',
-          colorBorder: 'rgba(255,255,255,0.08)',
-          colorBorderSecondary: 'rgba(255,255,255,0.05)',
-          colorText: '#e8edf5',
-          colorTextSecondary: '#7a8fa6',
-          colorTextTertiary: '#4a5f73',
-          borderRadius: 8,
-          borderRadiusLG: 12,
-          fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+          colorPrimary: '#1890ff',
+          colorSuccess: '#52c41a',
+          colorWarning: '#faad14',
+          colorError: '#ff4d4f',
+          colorBgContainer: '#ffffff',
+          colorBgLayout: '#f0f2f5',
+          colorBorder: '#d9d9d9',
+          colorText: 'rgba(0, 0, 0, 0.88)',
+          colorTextSecondary: 'rgba(0, 0, 0, 0.65)',
+          borderRadius: 4,
+          fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+          fontSize: 14,
         },
         components: {
           Layout: {
-            siderBg: '#182230',
-            headerBg: '#182230',
-            bodyBg: '#0f1923',
-            footerBg: '#182230',
+            headerBg: '#001529',
+            siderBg: '#001529',
+            bodyBg: '#f0f2f5',
           },
           Menu: {
-            darkItemBg: 'transparent',
-            darkItemSelectedBg: 'rgba(79,142,247,0.15)',
-            darkItemSelectedColor: '#4f8ef7',
-            darkItemColor: '#7a8fa6',
-            darkItemHoverBg: '#1e2d40',
-            darkItemHoverColor: '#e8edf5',
+            darkItemBg: '#001529',
+            darkItemSelectedBg: '#1890ff',
+            darkItemHoverBg: 'rgba(255,255,255,0.08)',
+          },
+          Card: {
+            boxShadowTertiary: '0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02)',
           },
           Button: {
-            colorPrimary: '#4f8ef7',
-            primaryShadow: 'none',
+            primaryShadow: '0 2px 0 rgba(0, 0, 0, 0.02)',
           },
           Table: {
-            headerBg: '#1e2d40',
-            rowHoverBg: '#1e2d40',
-            borderColor: 'rgba(255,255,255,0.08)',
-          },
-          Dropdown: {
-            colorBgElevated: '#1e2d40',
-            colorText: '#e8edf5',
-            colorTextSecondary: '#7a8fa6',
+            headerBg: '#fafafa',
+            headerColor: 'rgba(0, 0, 0, 0.88)',
+            rowHoverBg: '#fafafa',
           },
         },
       }}
@@ -91,6 +84,7 @@ function App() {
                   <MainLayout>
                     <Routes>
                       <Route path="/" element={<HomePage />} />
+                      <Route path="/debt" element={<DebtReconciliation />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </MainLayout>
