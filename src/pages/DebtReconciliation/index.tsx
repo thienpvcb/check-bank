@@ -26,7 +26,7 @@ import {
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
-import { debtsApi, type DebtRecord, type DebtStats } from '../../services/api';
+import { debtsApi, type DebtRecord } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 
 const { Text } = Typography;
@@ -302,7 +302,7 @@ const DebtReconciliation = () => {
       title: 'Title',
       dataIndex: 'transaction_code',
       key: 'title',
-      render: (code: string, record) => (
+      render: (_code: string, record) => (
         <Tooltip title={`${record.transaction_code} - ${record.gateway_name} - ${record.domain}`}>
           <a
             onClick={() => handleAction(record)}
@@ -591,7 +591,7 @@ const DebtReconciliation = () => {
               scroll={{ x: 1100 }}
               style={{ background: '#fff' }}
               rowClassName={(_, index) => index % 2 === 0 ? 'row-even' : 'row-odd'}
-              onRow={(record) => ({
+              onRow={() => ({
                 style: { cursor: 'pointer', fontSize: 13 },
               })}
             />
