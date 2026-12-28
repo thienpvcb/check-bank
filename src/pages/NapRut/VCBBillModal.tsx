@@ -50,8 +50,7 @@ export default function VCBBillModal({ tx, onClose }: Props) {
       width={390}
       centered
       styles={{
-        content: { padding: 0, borderRadius: 24, overflow: 'hidden' },
-        body:    { padding: 0 },
+        body: { padding: 0, borderRadius: 24, overflow: 'hidden' },
       }}
     >
       {/* ── Phone wrapper ── */}
