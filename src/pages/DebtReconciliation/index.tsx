@@ -16,148 +16,129 @@ import {
 } from 'antd';
 import {
   PlusOutlined,
-  DownloadOutlined,
+  ReloadOutlined,
   CheckCircleOutlined,
   ClockCircleOutlined,
   CloseCircleOutlined,
-  CalendarOutlined,
+  FilterOutlined,
   LeftOutlined,
   RightOutlined,
+  ExportOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
+import 'dayjs/locale/vi';
 import { debtsApi, type DebtRecord } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 
+dayjs.locale('vi');
+
 const { Text } = Typography;
 
-// Status config
+// ── Status & Stage config (CheckBank context) ───────────────
 const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
-  completed:   { label: 'Completed',   color: '#389e0d' },
-  pending:     { label: 'In Progress', color: '#1677ff' },
-  cancelled:   { label: 'Canceled',    color: '#8c8c8c' },
-  close:       { label: 'Close',       color: '#262626' },
+  completed: { label: 'Hoàn thành', color: 'success' },
+  pending:   { label: 'Đang xử lý', color: 'processing' },
+  cancelled: { label: 'Đã huỷ',     color: 'default' },
 };
 
-const STAGE_CONFIG: Record<string, { label: string; color: string }> = {
-  implementation: { label: 'Implementation', color: '#1677ff' },
-  close:          { label: 'Close',          color: '#262626' },
-  review:         { label: 'Review',         color: '#faad14' },
+const TYPE_LABEL: Record<string, string> = {
+  deposit:  'Nạp tiền',
+  withdraw: 'Rút tiền',
 };
 
-// Extend DebtRecord with display fields
-interface ChangeRecord extends DebtRecord {
-  changeOwner?: string;
+// ── Extended record ──────────────────────────────────────────
+interface EnrichedRecord extends DebtRecord {
+  handler?: string;
   category?: string;
-  priority?: string;
-  changeType?: string;
-  stage?: string;
-  scheduledStart?: string;
 }
 
-const MOCK_OWNERS = [
-  'Nguyen Duc Viet (K.CNT ...)',
-  'Tran Trung Kien (K.CNT ...',
-];
+const MOCK_HANDLERS = ['Nguyễn Đức Việt', 'Trần Trung Kiên', 'Lê Thị Hoa'];
+const MOCK_CATEGORIES = ['Thanh toán nội địa', 'Thanh toán quốc tế', 'Tiết kiệm', 'Vay tín chấp'];
 
-const MOCK_CATEGORIES = [
-  '4.38-Số hóa quy trình ...',
-  '99.12-Dịch vụ khác',
-];
-
-function enrichRecord(r: DebtRecord, idx: number): ChangeRecord {
-  const stages = ['close', 'implementation', 'review', 'close', 'close'];
+function enrich(r: DebtRecord, idx: number): EnrichedRecord {
   return {
     ...r,
-    changeOwner: MOCK_OWNERS[idx % MOCK_OWNERS.length],
+    handler:  MOCK_HANDLERS[idx % MOCK_HANDLERS.length],
     category: MOCK_CATEGORIES[idx % MOCK_CATEGORIES.length],
-    priority: '—',
-    changeType: 'Normal',
-    stage: stages[idx % stages.length],
-    scheduledStart: r.created_at,
   };
 }
 
-// Mini Calendar (left panel)
+// ── Mini Calendar sidebar ────────────────────────────────────
 const SideCalendar = () => {
   const [current, setCurrent] = useState(dayjs());
   const today = dayjs();
 
-  const startOfMonth = current.startOf('month');
   const daysInMonth = current.daysInMonth();
-  const startDow = startOfMonth.day(); // 0=Sun
+  const startDow = current.startOf('month').day(); // 0=Sun
+  const offset = (startDow + 6) % 7; // shift to Mon-first
 
-  // Build grid: Mon-Sun
-  const headers = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const cells: (number | null)[] = [];
-  // offset: startDow=0(Sun)->6, 1(Mon)->0, ...
-  const offset = (startDow + 6) % 7;
-  for (let i = 0; i < offset; i++) cells.push(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
+  const cells: (number | null)[] = [
+    ...Array(offset).fill(null),
+    ...Array.from({ length: daysInMonth }, (_, i) => i + 1),
+  ];
   while (cells.length % 7 !== 0) cells.push(null);
 
   const weeks: (number | null)[][] = [];
-  for (let i = 0; i < cells.length; i += 7) {
-    weeks.push(cells.slice(i, i + 7));
-  }
+  for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7));
 
-  // Mock events
-  const events: Record<number, { color: string; label: string }[]> = {
-    28: [
-      { color: '#1677ff', label: 'Thực hiện Internal S...' },
-      { color: '#52c41a', label: '[SOC] - Kế hoạch CA ...' },
-      { color: '#faad14', label: '[0Dos]- Tối ưu chính...' },
-    ],
-  };
+  const DOW = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+
+  // Upcoming tasks (mock)
+  const upcomingTasks = [
+    { color: '#2563eb', label: 'Đối soát VCB batch sáng' },
+    { color: '#16a34a', label: 'Kiểm tra cổng MoMo' },
+    { color: '#d97706', label: 'Báo cáo cuối ngày' },
+  ];
 
   return (
-    <div style={{ padding: 12 }}>
-      {/* Month header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-        <button
-          onClick={() => setCurrent(c => c.subtract(1, 'month'))}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1677ff', fontSize: 14 }}
-        >
-          <LeftOutlined />
+    <div style={{ padding: '12px 10px' }}>
+      {/* Month navigator */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
+        <button onClick={() => setCurrent(c => c.subtract(1, 'month'))}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2563eb', padding: 2 }}>
+          <LeftOutlined style={{ fontSize: 11 }} />
         </button>
-        <Text strong style={{ fontSize: 13 }}>{current.format('MMMM YYYY')}</Text>
-        <button
-          onClick={() => setCurrent(c => c.add(1, 'month'))}
-          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#1677ff', fontSize: 14 }}
-        >
-          <RightOutlined />
+        <Text strong style={{ fontSize: 12, color: '#1e293b' }}>
+          {current.format('MM/YYYY')}
+        </Text>
+        <button onClick={() => setCurrent(c => c.add(1, 'month'))}
+          style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#2563eb', padding: 2 }}>
+          <RightOutlined style={{ fontSize: 11 }} />
         </button>
       </div>
 
       {/* Day headers */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1, marginBottom: 2 }}>
-        {headers.map(h => (
-          <div key={h} style={{ textAlign: 'center', fontSize: 11, color: '#8c8c8c', fontWeight: 600, padding: '2px 0' }}>
-            {h}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: 2 }}>
+        {DOW.map(d => (
+          <div key={d} style={{ textAlign: 'center', fontSize: 10, color: '#94a3b8', fontWeight: 600, padding: '2px 0' }}>
+            {d}
           </div>
         ))}
       </div>
 
       {/* Weeks */}
       {weeks.map((week, wi) => (
-        <div key={wi} style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 1 }}>
+        <div key={wi} style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)' }}>
           {week.map((day, di) => {
-            const isToday = day !== null && current.month() === today.month() && current.year() === today.year() && day === today.date();
-            const isSelected = day === 28 && current.month() === today.month();
+            const isSameMonth = current.month() === today.month() && current.year() === today.year();
+            const isToday = isSameMonth && day === today.date();
+            const isWeekend = di >= 5; // Sat, Sun
             return (
-              <div
-                key={di}
-                style={{
-                  textAlign: 'center',
-                  fontSize: 12,
-                  padding: '3px 2px',
-                  borderRadius: 4,
-                  cursor: day ? 'pointer' : 'default',
-                  background: isSelected ? '#1677ff' : isToday ? '#e6f4ff' : 'transparent',
-                  color: isSelected ? '#fff' : isToday ? '#1677ff' : day ? '#1e293b' : 'transparent',
-                  fontWeight: isToday || isSelected ? 700 : 400,
-                }}
-              >
+              <div key={di} style={{
+                textAlign: 'center',
+                fontSize: 11,
+                padding: '3px 1px',
+                borderRadius: 4,
+                cursor: day ? 'pointer' : 'default',
+                background: isToday ? '#2563eb' : 'transparent',
+                color: isToday ? '#fff'
+                     : isWeekend && day ? '#ef4444'
+                     : day ? '#1e293b'
+                     : 'transparent',
+                fontWeight: isToday ? 700 : 400,
+                lineHeight: '18px',
+              }}>
                 {day ?? ''}
               </div>
             );
@@ -165,54 +146,51 @@ const SideCalendar = () => {
         </div>
       ))}
 
-      {/* Event section */}
-      <div style={{ marginTop: 12, borderTop: '1px solid #f0f0f0', paddingTop: 8 }}>
-        <Text style={{ fontSize: 11, color: '#8c8c8c', display: 'block', marginBottom: 6 }}>
-          Monday, {today.format('MMMM D')}
+      {/* Today label */}
+      <div style={{ marginTop: 12, borderTop: '1px solid #f1f5f9', paddingTop: 10 }}>
+        <Text style={{ fontSize: 10, fontWeight: 600, color: '#64748b', letterSpacing: 0.5, textTransform: 'uppercase' }}>
+          {today.format('dddd, D/M')}
         </Text>
-        {(events[today.date()] ?? events[28]).map((ev, i) => (
-          <div key={i} style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            marginBottom: 4,
-            fontSize: 11,
-            color: '#1e293b',
-            cursor: 'pointer',
-          }}>
-            <div style={{ width: 10, height: 10, borderRadius: 2, background: ev.color, flexShrink: 0 }} />
-            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{ev.label}</span>
-          </div>
-        ))}
+        <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 5 }}>
+          {upcomingTasks.map((t, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 6 }}>
+              <div style={{
+                width: 8, height: 8, borderRadius: '50%',
+                background: t.color, flexShrink: 0, marginTop: 3,
+              }} />
+              <span style={{ fontSize: 11, color: '#475569', lineHeight: 1.4 }}>{t.label}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );
 };
 
+// ── Main Page ────────────────────────────────────────────────
 const DebtReconciliation = () => {
   const { user } = useAuthContext();
   const isAdmin = user?.role === 'admin';
 
-  const [data, setData] = useState<ChangeRecord[]>([]);
+  const [data, setData] = useState<EnrichedRecord[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selectedRecord, setSelectedRecord] = useState<ChangeRecord | null>(null);
+  const [selectedRecord, setSelectedRecord] = useState<EnrichedRecord | null>(null);
   const [modalVisible, setModalVisible] = useState(false);
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
 
   // Toolbar state
-  const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [pageSize, setPageSize] = useState(25);
   const [currentPage, setCurrentPage] = useState(1);
-  const [filterView, setFilterView] = useState('All My Changes');
-  const [technicianFilter, setTechnicianFilter] = useState('-- Select Technician --');
+  const [filterView, setFilterView] = useState('all');
+  const [filterType, setFilterType] = useState('all');
   const [selectedRows, setSelectedRows] = useState<string[]>([]);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const debts = await debtsApi.getAll();
-      setData(debts.map((r, i) => enrichRecord(r, i)));
+      setData(debts.map(enrich));
     } catch {
       message.error('Không thể tải dữ liệu');
     } finally {
@@ -223,9 +201,9 @@ const DebtReconciliation = () => {
   useEffect(() => { fetchData(); }, [fetchData]);
 
   const formatCurrency = (amount: number) =>
-    new Intl.NumberFormat('vi-VN').format(Math.abs(amount)) + ' ₫';
+    new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Math.abs(amount));
 
-  const handleAction = (record: ChangeRecord) => {
+  const handleAction = (record: EnrichedRecord) => {
     if (!isAdmin) { message.warning('Chỉ Admin mới có quyền xử lý'); return; }
     setSelectedRecord(record);
     form.resetFields();
@@ -254,149 +232,180 @@ const DebtReconciliation = () => {
     }
   };
 
-  const getStatusTag = (status: string) => {
-    const cfg = STATUS_CONFIG[status] ?? { label: status, color: '#8c8c8c' };
-    const icon = status === 'completed' ? <CheckCircleOutlined /> :
-                 status === 'pending'   ? <ClockCircleOutlined /> :
-                 status === 'cancelled' ? <CloseCircleOutlined /> : null;
-    return (
-      <Tag color={cfg.color} icon={icon} style={{ fontSize: 11 }}>
-        {cfg.label}
-      </Tag>
-    );
-  };
+  // Filter logic
+  const filteredData = data.filter(r => {
+    if (filterView === 'pending' && r.status !== 'pending') return false;
+    if (filterView === 'completed' && r.status !== 'completed') return false;
+    if (filterType !== 'all' && r.transaction_type !== filterType) return false;
+    return true;
+  });
 
-  const getStageTag = (stage: string) => {
-    const cfg = STAGE_CONFIG[stage] ?? { label: stage, color: '#8c8c8c' };
-    return <Tag color={cfg.color} style={{ fontSize: 11 }}>{cfg.label}</Tag>;
-  };
+  const totalPages = Math.ceil(filteredData.length / pageSize);
+  const paginatedData = filteredData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const columns: ColumnsType<ChangeRecord> = [
+  // Columns
+  const columns: ColumnsType<EnrichedRecord> = [
     {
       title: '',
-      key: 'checkbox',
+      key: 'check',
       width: 36,
       render: (_, record) => (
         <Checkbox
           checked={selectedRows.includes(record.id)}
-          onChange={e => {
-            setSelectedRows(prev =>
-              e.target.checked ? [...prev, record.id] : prev.filter(id => id !== record.id)
-            );
-          }}
+          onChange={e => setSelectedRows(prev =>
+            e.target.checked ? [...prev, record.id] : prev.filter(id => id !== record.id)
+          )}
         />
       ),
     },
     {
-      title: '',
-      key: 'icons',
-      width: 50,
-      render: () => (
-        <Space size={4}>
-          <span style={{ fontSize: 14, color: '#faad14' }}>⭐</span>
-          <span style={{ fontSize: 13, color: '#1677ff' }}>📋</span>
-        </Space>
-      ),
-    },
-    {
-      title: 'Title',
+      title: 'Mã GD',
       dataIndex: 'transaction_code',
-      key: 'title',
-      render: (_code: string, record) => (
-        <Tooltip title={`${record.transaction_code} - ${record.gateway_name} - ${record.domain}`}>
-          <a
-            onClick={() => handleAction(record)}
-            style={{ color: '#1677ff', fontSize: 13, cursor: 'pointer' }}
-          >
-            {`[LPD ${record.transaction_type === 'deposit' ? 'Thẻ chấp' : 'Tin chấp'}] [${record.gateway_name}] - ${record.domain} - ${record.transaction_code}`
-              .slice(0, 70) + '...'}
+      key: 'code',
+      width: 110,
+      render: (v: string, record) => (
+        <Tooltip title="Nhấp để xử lý">
+          <a onClick={() => handleAction(record)}
+            style={{ color: '#2563eb', fontWeight: 600, fontSize: 12, fontFamily: 'monospace' }}>
+            {v}
           </a>
         </Tooltip>
       ),
     },
     {
-      title: 'ChangeOwner',
-      dataIndex: 'changeOwner',
-      key: 'changeOwner',
-      width: 160,
-      render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text>,
+      title: 'Tiêu đề',
+      key: 'title',
+      render: (_, record) => (
+        <Tooltip title={`${record.gateway_name} · ${record.domain}`}>
+          <div>
+            <div style={{ fontSize: 13, color: '#1e293b', fontWeight: 500 }}>
+              {TYPE_LABEL[record.transaction_type]} qua {record.gateway_name}
+            </div>
+            <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 1 }}>
+              {record.domain}
+            </div>
+          </div>
+        </Tooltip>
+      ),
     },
     {
-      title: 'Category',
-      dataIndex: 'category',
-      key: 'category',
-      width: 170,
-      render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text>,
-    },
-    {
-      title: 'Priority',
-      dataIndex: 'priority',
-      key: 'priority',
-      width: 60,
-      align: 'center',
-      render: (v: string) => <Text style={{ fontSize: 12 }}>{v}</Text>,
-    },
-    {
-      title: 'Change Type',
-      dataIndex: 'changeType',
-      key: 'changeType',
-      width: 90,
+      title: 'Người xử lý',
+      dataIndex: 'handler',
+      key: 'handler',
+      width: 150,
       render: (v: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-          <div style={{ width: 10, height: 10, background: '#d9d9d9', borderRadius: 2 }} />
-          <Text style={{ fontSize: 12 }}>{v}</Text>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <div style={{
+            width: 22, height: 22, borderRadius: '50%',
+            background: 'linear-gradient(135deg, #93c5fd, #2563eb)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            fontSize: 9, color: '#fff', fontWeight: 700, flexShrink: 0,
+          }}>
+            {v.split(' ').pop()?.charAt(0)}
+          </div>
+          <Text style={{ fontSize: 12, color: '#475569' }}>{v}</Text>
         </div>
       ),
     },
     {
-      title: 'Stage',
-      dataIndex: 'stage',
-      key: 'stage',
-      width: 120,
-      render: (v: string) => getStageTag(v),
+      title: 'Danh mục',
+      dataIndex: 'category',
+      key: 'category',
+      width: 160,
+      render: (v: string) => <Text style={{ fontSize: 12, color: '#64748b' }}>{v}</Text>,
     },
     {
-      title: 'Status',
+      title: 'Loại',
+      dataIndex: 'transaction_type',
+      key: 'type',
+      width: 90,
+      render: (v: string) => (
+        <Tag
+          color={v === 'deposit' ? 'blue' : 'orange'}
+          style={{ fontSize: 11, fontWeight: 500 }}
+        >
+          {TYPE_LABEL[v]}
+        </Tag>
+      ),
+    },
+    {
+      title: 'Số tiền',
+      dataIndex: 'amount',
+      key: 'amount',
+      width: 130,
+      align: 'right',
+      sorter: (a, b) => Math.abs(a.amount) - Math.abs(b.amount),
+      render: (v: number) => (
+        <Text strong style={{ fontSize: 12, color: v >= 0 ? '#16a34a' : '#dc2626' }}>
+          {v >= 0 ? '+' : '−'}{formatCurrency(v)}
+        </Text>
+      ),
+    },
+    {
+      title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      width: 110,
-      render: (v: string) => getStatusTag(v),
+      width: 120,
+      render: (v: string) => {
+        const cfg = STATUS_CONFIG[v] ?? { label: v, color: 'default' };
+        const icon = v === 'completed' ? <CheckCircleOutlined />
+                   : v === 'pending'   ? <ClockCircleOutlined />
+                   : v === 'cancelled' ? <CloseCircleOutlined />
+                   : undefined;
+        return (
+          <Tag color={cfg.color} icon={icon} style={{ fontSize: 11, fontWeight: 500 }}>
+            {cfg.label}
+          </Tag>
+        );
+      },
     },
     {
-      title: 'Scheduled Start Time',
-      dataIndex: 'scheduledStart',
-      key: 'scheduledStart',
-      width: 170,
-      sorter: true,
+      title: 'Thời gian',
+      dataIndex: 'created_at',
+      key: 'time',
+      width: 140,
+      sorter: (a, b) => a.created_at.localeCompare(b.created_at),
+      defaultSortOrder: 'descend',
       render: (v: string) => (
-        <Text style={{ fontSize: 12, color: '#595959' }}>{v}</Text>
+        <Text style={{ fontSize: 11, color: '#94a3b8' }}>{v}</Text>
       ),
     },
   ];
 
-  const paginatedData = data.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
+  // Modal content
   const renderModalContent = () => {
     if (!selectedRecord) return null;
     const isDebt = selectedRecord.amount < 0;
     return (
       <Form form={form} layout="vertical">
-        <div style={{ padding: 16, background: '#f8fafc', borderRadius: 8, marginBottom: 24 }}>
-          <Space size={32}>
+        {/* Summary */}
+        <div style={{
+          padding: '12px 16px',
+          background: '#f8fafc',
+          borderRadius: 8,
+          border: '1px solid #e2e8f0',
+          marginBottom: 20,
+          display: 'flex',
+          gap: 24,
+        }}>
+          <div>
+            <Text type="secondary" style={{ fontSize: 11 }}>Mã giao dịch</Text>
+            <div><Text strong style={{ fontFamily: 'monospace' }}>{selectedRecord.transaction_code}</Text></div>
+          </div>
+          <div>
+            <Text type="secondary" style={{ fontSize: 11 }}>Cổng thanh toán</Text>
+            <div><Text strong>{selectedRecord.gateway_name}</Text></div>
+          </div>
+          <div>
+            <Text type="secondary" style={{ fontSize: 11 }}>Số tiền</Text>
             <div>
-              <Text type="secondary">Mã giao dịch</Text>
-              <div><Text strong>{selectedRecord.transaction_code}</Text></div>
+              <Text strong style={{ color: isDebt ? '#dc2626' : '#16a34a', fontSize: 15 }}>
+                {isDebt ? '−' : '+'}{formatCurrency(selectedRecord.amount)}
+              </Text>
             </div>
-            <div>
-              <Text type="secondary">Số tiền</Text>
-              <div>
-                <Text strong style={{ color: isDebt ? '#dc2626' : '#16a34a', fontSize: 16 }}>
-                  {formatCurrency(selectedRecord.amount)}
-                </Text>
-              </div>
-            </div>
-          </Space>
+          </div>
         </div>
+
         {isDebt ? (
           <>
             <Form.Item label="Số tài khoản nhận">
@@ -423,164 +432,186 @@ const DebtReconciliation = () => {
           </>
         )}
         <Form.Item label="Ghi chú" name="note">
-          <Input.TextArea placeholder="Ghi chú (tùy chọn)" rows={2} />
+          <Input.TextArea placeholder="Ghi chú thêm..." rows={2} />
         </Form.Item>
       </Form>
     );
   };
 
   return (
-    <div style={{ display: 'flex', height: 'calc(100vh - 48px)', overflow: 'hidden' }}>
-      {/* Left sidebar - Calendar */}
+    <div style={{ display: 'flex', height: 'calc(100vh - 52px)', overflow: 'hidden' }}>
+
+      {/* ── Left: Calendar Sidebar ── */}
       <aside style={{
-        width: 180,
+        width: 172,
         flexShrink: 0,
         background: '#fff',
-        borderRight: '1px solid #e8e8e8',
+        borderRight: '1px solid #e2e8f0',
         overflowY: 'auto',
-        fontSize: 12,
       }}>
         <SideCalendar />
       </aside>
 
-      {/* Main content */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', background: '#fafafa' }}>
-        {/* Sub-header / View switcher */}
+      {/* ── Right: Main content ── */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+
+        {/* Sub-header: title + filter tabs */}
         <div style={{
           background: '#fff',
-          borderBottom: '1px solid #e8e8e8',
-          padding: '8px 16px',
+          borderBottom: '1px solid #e2e8f0',
+          padding: '0 20px',
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: 0,
           flexShrink: 0,
+          height: 44,
         }}>
-          <Select
-            value={filterView}
-            onChange={setFilterView}
-            size="small"
-            style={{ width: 170 }}
-            options={[
-              { value: 'All My Changes', label: 'All My Changes' },
-              { value: 'All Changes', label: 'All Changes' },
-              { value: 'Pending Changes', label: 'Pending Changes' },
-            ]}
-            suffixIcon={<span style={{ fontSize: 10 }}>▼</span>}
-            variant="borderless"
-            styles={{ popup: { root: { minWidth: 180 } } }}
-          />
-
-          <div style={{ display: 'flex', border: '1px solid #d9d9d9', borderRadius: 4, overflow: 'hidden' }}>
+          {[
+            { key: 'all',       label: 'Tất cả' },
+            { key: 'pending',   label: 'Đang xử lý' },
+            { key: 'completed', label: 'Hoàn thành' },
+          ].map(tab => (
             <button
-              onClick={() => setViewMode('calendar')}
+              key={tab.key}
+              onClick={() => { setFilterView(tab.key); setCurrentPage(1); }}
               style={{
-                padding: '3px 10px',
-                background: viewMode === 'calendar' ? '#e6f4ff' : '#fff',
+                background: 'none',
                 border: 'none',
                 cursor: 'pointer',
-                fontSize: 12,
-                color: viewMode === 'calendar' ? '#1677ff' : '#595959',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 4,
+                padding: '0 16px',
+                height: 44,
+                fontSize: 13,
+                fontWeight: filterView === tab.key ? 600 : 400,
+                color: filterView === tab.key ? '#2563eb' : '#64748b',
+                borderBottom: filterView === tab.key ? '2px solid #2563eb' : '2px solid transparent',
+                transition: 'all 0.15s',
+                whiteSpace: 'nowrap',
               }}
             >
-              <CalendarOutlined /> Calendar View
+              {tab.label}
+              {tab.key === 'pending' && (
+                <span style={{
+                  marginLeft: 6, fontSize: 10, fontWeight: 700,
+                  background: '#fef3c7', color: '#d97706',
+                  padding: '1px 5px', borderRadius: 10,
+                }}>
+                  {data.filter(d => d.status === 'pending').length}
+                </span>
+              )}
             </button>
-          </div>
+          ))}
+
+          <div style={{ flex: 1 }} />
+
+          {/* Type filter */}
+          <Select
+            value={filterType}
+            onChange={v => { setFilterType(v); setCurrentPage(1); }}
+            size="small"
+            style={{ width: 120 }}
+            options={[
+              { value: 'all',      label: 'Tất cả loại' },
+              { value: 'deposit',  label: 'Nạp tiền' },
+              { value: 'withdraw', label: 'Rút tiền' },
+            ]}
+          />
         </div>
 
         {/* Toolbar */}
         <div style={{
-          background: '#fff',
-          borderBottom: '1px solid #e8e8e8',
-          padding: '6px 16px',
+          background: '#f8fafc',
+          borderBottom: '1px solid #e2e8f0',
+          padding: '7px 20px',
           display: 'flex',
           alignItems: 'center',
           gap: 8,
           flexShrink: 0,
-          flexWrap: 'wrap',
         }}>
-          {/* Left action buttons */}
+          {isAdmin && (
+            <Button
+              size="small"
+              type="primary"
+              icon={<PlusOutlined />}
+              style={{ fontSize: 12 }}
+              onClick={() => message.info('Tính năng đang phát triển')}
+            >
+              Tạo mới
+            </Button>
+          )}
+
           <Button
             size="small"
-            icon={<PlusOutlined />}
-            type="primary"
+            icon={<ReloadOutlined />}
+            style={{ fontSize: 12 }}
+            onClick={fetchData}
+            loading={loading}
+          >
+            Làm mới
+          </Button>
+
+          <Button
+            size="small"
+            icon={<ExportOutlined />}
             style={{ fontSize: 12 }}
             onClick={() => message.info('Tính năng đang phát triển')}
           >
-            New Change
+            Xuất Excel
           </Button>
 
-          <Button
-            size="small"
-            icon={<DownloadOutlined />}
-            style={{ fontSize: 12 }}
-            onClick={() => message.info('Tính năng đang phát triển')}
-          >
-            Pick Up
-          </Button>
-
-          <Select
-            value={technicianFilter}
-            onChange={setTechnicianFilter}
-            size="small"
-            style={{ width: 170 }}
-            options={[
-              { value: '-- Select Technician --', label: '-- Select Technician --' },
-              { value: 'Nguyen Duc Viet', label: 'Nguyen Duc Viet' },
-              { value: 'Tran Trung Kien', label: 'Tran Trung Kien' },
-            ]}
-          />
-
-          <Button
-            size="small"
-            style={{ fontSize: 12 }}
-            onClick={() => message.info('Assigned')}
-          >
-            Assign
-          </Button>
+          {selectedRows.length > 0 && (
+            <Tag color="blue" style={{ fontSize: 12, margin: 0 }}>
+              Đã chọn {selectedRows.length} dòng
+            </Tag>
+          )}
 
           <div style={{ flex: 1 }} />
 
-          {/* Pagination info */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#595959' }}>
+          {/* Pagination controls */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: '#64748b' }}>
+            <FilterOutlined style={{ fontSize: 11 }} />
             <span>
-              {(currentPage - 1) * pageSize + 1} - {Math.min(currentPage * pageSize, data.length)} of {data.length} |
+              {filteredData.length === 0 ? '0' : `${(currentPage - 1) * pageSize + 1}–${Math.min(currentPage * pageSize, filteredData.length)}`}
+              {' / '}{filteredData.length} bản ghi
             </span>
             <button
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: currentPage === 1 ? '#d9d9d9' : '#1677ff', padding: '0 2px' }}
+              style={{
+                background: 'none', border: '1px solid #e2e8f0', borderRadius: 4,
+                cursor: currentPage === 1 ? 'default' : 'pointer',
+                color: currentPage === 1 ? '#cbd5e1' : '#2563eb',
+                width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
             >
-              <LeftOutlined />
+              <LeftOutlined style={{ fontSize: 10 }} />
             </button>
+            <span style={{ fontWeight: 600, color: '#1e293b', minWidth: 20, textAlign: 'center' }}>
+              {currentPage}
+            </span>
             <button
-              onClick={() => setCurrentPage(p => Math.min(Math.ceil(data.length / pageSize), p + 1))}
-              disabled={currentPage >= Math.ceil(data.length / pageSize)}
-              style={{ background: 'none', border: 'none', cursor: 'pointer', color: currentPage >= Math.ceil(data.length / pageSize) ? '#d9d9d9' : '#1677ff', padding: '0 2px' }}
+              onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+              disabled={currentPage >= totalPages}
+              style={{
+                background: 'none', border: '1px solid #e2e8f0', borderRadius: 4,
+                cursor: currentPage >= totalPages ? 'default' : 'pointer',
+                color: currentPage >= totalPages ? '#cbd5e1' : '#2563eb',
+                width: 24, height: 24, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
             >
-              <RightOutlined />
+              <RightOutlined style={{ fontSize: 10 }} />
             </button>
-            <span>Show</span>
             <Select
               value={pageSize}
               onChange={v => { setPageSize(v); setCurrentPage(1); }}
               size="small"
-              style={{ width: 60 }}
-              options={[
-                { value: 10, label: '10' },
-                { value: 25, label: '25' },
-                { value: 50, label: '50' },
-                { value: 100, label: '100' },
-              ]}
+              style={{ width: 72 }}
+              options={[10, 25, 50, 100].map(n => ({ value: n, label: `${n} / trang` }))}
             />
-            <span>per page</span>
           </div>
         </div>
 
         {/* Table */}
-        <div style={{ flex: 1, overflow: 'auto', padding: '0' }}>
+        <div style={{ flex: 1, overflow: 'auto' }}>
           <Spin spinning={loading}>
             <Table
               columns={columns}
@@ -588,35 +619,38 @@ const DebtReconciliation = () => {
               rowKey="id"
               pagination={false}
               size="small"
-              scroll={{ x: 1100 }}
+              scroll={{ x: 1000 }}
               style={{ background: '#fff' }}
-              rowClassName={(_, index) => index % 2 === 0 ? 'row-even' : 'row-odd'}
-              onRow={() => ({
-                style: { cursor: 'pointer', fontSize: 13 },
-              })}
+              rowClassName={(_, i) => i % 2 === 0 ? 'row-even' : 'row-odd'}
             />
           </Spin>
         </div>
       </div>
 
-      {/* Process Modal */}
+      {/* ── Process Modal ── */}
       <Modal
-        title={selectedRecord?.amount && selectedRecord.amount < 0 ? 'Nạp tiền thanh khoản' : 'Rút tiền thanh khoản'}
+        title={
+          <Space>
+            {selectedRecord?.amount && selectedRecord.amount < 0
+              ? '💳 Xử lý nạp tiền'
+              : '🏦 Xử lý rút tiền'}
+          </Space>
+        }
         open={modalVisible}
         onCancel={() => setModalVisible(false)}
         footer={[
-          <Button key="cancel" onClick={() => setModalVisible(false)}>Hủy</Button>,
+          <Button key="cancel" onClick={() => setModalVisible(false)}>Huỷ</Button>,
           <Button
             key="submit"
             type="primary"
             loading={submitting}
             onClick={handleSubmit}
-            danger={selectedRecord?.amount ? selectedRecord.amount < 0 : false}
+            danger={!!(selectedRecord?.amount && selectedRecord.amount < 0)}
           >
-            Xác nhận
+            Xác nhận xử lý
           </Button>,
         ]}
-        width={480}
+        width={500}
       >
         {renderModalContent()}
       </Modal>
