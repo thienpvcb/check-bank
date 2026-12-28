@@ -4,7 +4,7 @@ import {
   message, Spin, Select, Row, Col,
 } from 'antd';
 import {
-  ReloadOutlined, WalletOutlined,
+  ReloadOutlined,
   ArrowUpOutlined, ArrowDownOutlined,
   ClockCircleOutlined, CheckCircleOutlined,
   CloseCircleOutlined, FieldTimeOutlined,
