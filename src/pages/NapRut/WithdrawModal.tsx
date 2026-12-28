@@ -3,7 +3,7 @@ import {
   Modal, Form, InputNumber, Select, Input,
   Button, Space, Typography, Alert, Steps, Tag, Divider, message,
 } from 'antd';
-import { BankOutlined, CheckCircleOutlined } from '@ant-design/icons';
+import { BankOutlined, CheckCircleOutlined, WalletOutlined } from '@ant-design/icons';
 import { transactionsApi, type Transaction } from '../../services/api';
 
 const { Text, Title } = Typography;
@@ -22,9 +22,10 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
+  balance: number;
 }
 
-export default function WithdrawModal({ open, onClose, onSuccess }: Props) {
+export default function WithdrawModal({ open, onClose, onSuccess, balance }: Props) {
   const [step, setStep] = useState(0);
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
@@ -123,12 +124,21 @@ export default function WithdrawModal({ open, onClose, onSuccess }: Props) {
             rules={[
               { required: true, message: 'Vui lòng nhập số tiền' },
               { type: 'number', min: 50_000, message: 'Tối thiểu 50,000 ₫' },
+              { 
+                validator: (_, value) => {
+                  if (value && value > balance) {
+                    return Promise.reject(`Số dư không đủ. Hiện có: ${fmt(balance)}`);
+                  }
+                  return Promise.resolve();
+                }
+              },
             ]}
           >
             <InputNumber
               style={{ width: '100%' }}
               size="large"
               min={50_000}
+              max={balance}
               step={100_000}
               formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={v => Number(v?.replace(/,/g, '') ?? 0) as unknown as 50000}
@@ -136,6 +146,24 @@ export default function WithdrawModal({ open, onClose, onSuccess }: Props) {
               addonAfter="₫"
             />
           </Form.Item>
+
+          {/* Số dư hiện tại */}
+          <div style={{ 
+            background: '#eff6ff', 
+            border: '1px solid #bfdbfe', 
+            borderRadius: 8, 
+            padding: '10px 14px',
+            marginBottom: 16,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}>
+            <Space>
+              <WalletOutlined style={{ color: '#2563eb' }} />
+              <Text type="secondary">Số dư hiện tại:</Text>
+            </Space>
+            <Text strong style={{ color: '#2563eb', fontSize: 15 }}>{fmt(balance)}</Text>
+          </div>
 
           {/* Mệnh giá gợi ý */}
           <div style={{ marginBottom: 16 }}>

@@ -1,4 +1,5 @@
 import { supabase } from './index.js';
+import * as usersDb from './users.js';
 
 // ══════════════════════════════════════════════════════════════
 // TRANSACTIONS — Nạp / Rút tiền
@@ -83,6 +84,15 @@ export async function createTransaction({
   type, amount, bank, account_no, account_name,
   user_id, user_full_name, note = '',
 }) {
+  // Validate số dư khi rút tiền
+  if (type === 'withdraw') {
+    const hasSufficient = await usersDb.checkSufficientBalance(user_id, amount);
+    if (!hasSufficient) {
+      const balance = await usersDb.getBalance(user_id);
+      throw new Error(`Số dư không đủ. Hiện có: ${balance.toLocaleString('vi-VN')} ₫, cần rút: ${Number(amount).toLocaleString('vi-VN')} ₫`);
+    }
+  }
+
   const now = new Date();
   const expired = new Date(now.getTime() + 5 * 60 * 1000); // +5 phút
 
@@ -130,6 +140,15 @@ export async function approveTransaction(id, adminId) {
     throw new Error('Lệnh đã hết hạn');
   }
 
+  // Validate số dư khi duyệt lệnh rút
+  if (tx.type === 'withdraw') {
+    const hasSufficient = await usersDb.checkSufficientBalance(tx.user_id, tx.amount);
+    if (!hasSufficient) {
+      const balance = await usersDb.getBalance(tx.user_id);
+      throw new Error(`Số dư user không đủ. Hiện có: ${balance.toLocaleString('vi-VN')} ₫`);
+    }
+  }
+
   if (!supabase) {
     const idx = inMemoryTx.findIndex(t => t.id === id);
     if (idx !== -1) {
@@ -139,6 +158,14 @@ export async function approveTransaction(id, adminId) {
         approved_by: adminId,
         approved_at: new Date().toISOString(),
       };
+      
+      // Cập nhật số dư
+      if (tx.type === 'deposit') {
+        await usersDb.addBalance(tx.user_id, tx.amount);
+      } else {
+        await usersDb.subtractBalance(tx.user_id, tx.amount);
+      }
+      
       return inMemoryTx[idx];
     }
     return null;
@@ -157,6 +184,16 @@ export async function approveTransaction(id, adminId) {
     .single();
 
   if (error) throw error;
+
+  // Cập nhật số dư sau khi duyệt thành công
+  if (data) {
+    if (tx.type === 'deposit') {
+      await usersDb.addBalance(tx.user_id, tx.amount);
+    } else {
+      await usersDb.subtractBalance(tx.user_id, tx.amount);
+    }
+  }
+
   return data;
 }
 

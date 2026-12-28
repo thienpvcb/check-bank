@@ -1,3 +1,4 @@
+# Phase 1
 # Áp dụng cho các role sau
     Admin
     User
@@ -9,3 +10,5 @@
   Rút tiền cũng tương tự.
   +Mỗi lệnh nạp hoặc rút đều có tgian timeout là 5 phút.
   +Sau 5p sẽ trạng thái timeout
+# Kiểm tra số dư :
+    Mỗi 1 tài khoản đều có 1 số dư sau nạp rút (*) cần valid khi không có số dư

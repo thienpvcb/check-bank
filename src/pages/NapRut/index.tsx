@@ -4,13 +4,13 @@ import {
   message, Spin, Select, Row, Col,
 } from 'antd';
 import {
-  ReloadOutlined,
+  ReloadOutlined, WalletOutlined,
   ArrowUpOutlined, ArrowDownOutlined,
   ClockCircleOutlined, CheckCircleOutlined,
   CloseCircleOutlined, FieldTimeOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
-import { transactionsApi, type Transaction, type TxStats } from '../../services/api';
+import { transactionsApi, authApi, type Transaction, type TxStats } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
 import DepositModal  from './DepositModal';
 import WithdrawModal from './WithdrawModal';
@@ -34,6 +34,7 @@ export default function NapRutPage() {
 
   const [data,    setData]    = useState<Transaction[]>([]);
   const [stats,   setStats]   = useState<TxStats | null>(null);
+  const [balance, setBalance] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType,   setFilterType]   = useState<string>('all');
@@ -46,12 +47,14 @@ export default function NapRutPage() {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const [txs, s] = await Promise.all([
+      const [txs, s, b] = await Promise.all([
         isAdmin ? transactionsApi.getAll() : transactionsApi.getMy(),
         transactionsApi.getStats(),
+        authApi.getBalance(),
       ]);
       setData(txs);
       setStats(s);
+      setBalance(b.balance);
     } catch {
       message.error('Không thể tải dữ liệu');
     } finally {
@@ -228,21 +231,24 @@ export default function NapRutPage() {
         {stats && (
           <Row gutter={16} style={{ marginTop: 16 }}>
             {[
-              { title: 'Chờ duyệt',    value: stats.pendingCount,  color: '#d97706', prefix: <ClockCircleOutlined /> },
-              { title: 'Đã duyệt',     value: stats.approvedCount, color: '#16a34a', prefix: <CheckCircleOutlined /> },
-              { title: 'Hết hạn',      value: stats.timeoutCount,  color: '#94a3b8', prefix: <FieldTimeOutlined /> },
-              { title: 'Tổng nạp',     value: fmt(stats.totalDeposit),  color: '#2563eb', isAmount: true },
+              { title: 'Số dư hiện tại', value: fmt(balance), color: '#2563eb', icon: <WalletOutlined />, isBalance: true },
+              { title: 'Chờ duyệt',    value: stats.pendingCount,  color: '#d97706', icon: <ClockCircleOutlined /> },
+              { title: 'Đã duyệt',     value: stats.approvedCount, color: '#16a34a', icon: <CheckCircleOutlined /> },
+              { title: 'Hết hạn',      value: stats.timeoutCount,  color: '#94a3b8', icon: <FieldTimeOutlined /> },
+              { title: 'Tổng nạp',     value: fmt(stats.totalDeposit),  color: '#16a34a', isAmount: true },
               { title: 'Tổng rút',     value: fmt(stats.totalWithdraw), color: '#d97706', isAmount: true },
             ].map((s, i) => (
-              <Col key={i} xs={12} sm={8} md={5}>
+              <Col key={i} xs={12} sm={8} md={4}>
                 <div style={{
-                  background: '#f8fafc', borderRadius: 8,
-                  border: '1px solid #e2e8f0', padding: '10px 14px',
+                  background: s.isBalance ? '#eff6ff' : '#f8fafc', 
+                  borderRadius: 8,
+                  border: `1px solid ${s.isBalance ? '#bfdbfe' : '#e2e8f0'}`, 
+                  padding: '10px 14px',
                 }}>
                   <Text type="secondary" style={{ fontSize: 11 }}>{s.title}</Text>
                   <div>
-                    <Text strong style={{ fontSize: s.isAmount ? 13 : 20, color: s.color }}>
-                      {s.isAmount ? s.value : s.value}
+                    <Text strong style={{ fontSize: s.isAmount || s.isBalance ? 14 : 20, color: s.color }}>
+                      {s.isAmount || s.isBalance ? s.value : s.value}
                     </Text>
                   </div>
                 </div>
@@ -316,6 +322,7 @@ export default function NapRutPage() {
         open={withdrawOpen}
         onClose={() => setWithdrawOpen(false)}
         onSuccess={fetchData}
+        balance={balance}
       />
       {approveTx && (
         <AdminApproveModal

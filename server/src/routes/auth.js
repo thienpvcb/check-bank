@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { findByUsername, findById, safeUser } from '../db/users.js';
+import { findByUsername, findById, safeUser, getBalance } from '../db/users.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
@@ -47,6 +47,17 @@ router.post('/login', async (req, res) => {
 // GET /api/auth/me — get current user
 router.get('/me', authenticate, (req, res) => {
   res.json({ success: true, data: safeUser(req.user) });
+});
+
+// GET /api/auth/balance — get current user balance
+router.get('/balance', authenticate, async (req, res) => {
+  try {
+    const balance = await getBalance(req.user.id);
+    res.json({ success: true, data: { balance } });
+  } catch (err) {
+    console.error('[AUTH balance]', err);
+    res.status(500).json({ success: false, message: 'Lỗi server' });
+  }
 });
 
 // POST /api/auth/logout — client drops token; server can blacklist if needed

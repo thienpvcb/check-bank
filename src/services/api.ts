@@ -40,6 +40,8 @@ export const authApi = {
   me: () => get<import('../store/authStore').User>('/auth/me'),
 
   logout: () => post('/auth/logout', {}),
+
+  getBalance: () => get<{ balance: number }>('/auth/balance'),
 };
 
 // ── Token helpers ─────────────────────────────────────────────
