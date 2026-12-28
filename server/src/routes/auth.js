@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { findByUsername, findById, safeUser, getBalance } from '../db/users.js';
+import { findByUsername, findById, safeUser, getBalance, getAvailableBalance } from '../db/users.js';
 import { authenticate } from '../middleware/auth.js';
 
 const router = Router();
@@ -52,8 +52,17 @@ router.get('/me', authenticate, (req, res) => {
 // GET /api/auth/balance — get current user balance
 router.get('/balance', authenticate, async (req, res) => {
   try {
-    const balance = await getBalance(req.user.id);
-    res.json({ success: true, data: { balance } });
+    const [balance, available] = await Promise.all([
+      getBalance(req.user.id),
+      getAvailableBalance(req.user.id),
+    ]);
+    res.json({ 
+      success: true, 
+      data: { 
+        balance,      // Số dư thật
+        available,    // Số dư khả dụng (trừ pending withdraw)
+      } 
+    });
   } catch (err) {
     console.error('[AUTH balance]', err);
     res.status(500).json({ success: false, message: 'Lỗi server' });

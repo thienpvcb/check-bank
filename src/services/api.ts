@@ -41,7 +41,7 @@ export const authApi = {
 
   logout: () => post('/auth/logout', {}),
 
-  getBalance: () => get<{ balance: number }>('/auth/balance'),
+  getBalance: () => get<{ balance: number; available: number }>('/auth/balance'),
 };
 
 // ── Token helpers ─────────────────────────────────────────────

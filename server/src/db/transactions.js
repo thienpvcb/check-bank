@@ -3,8 +3,11 @@ import * as usersDb from './users.js';
 
 // ══════════════════════════════════════════════════════════════
 // TRANSACTIONS — Nạp / Rút tiền
-// Dùng Supabase client (REST API) thay vì postgres.js (TCP)
-// để tránh lỗi IPv6 trên một số hosting
+//
+// Logic số dư:
+// - Nạp tiền: chờ admin duyệt → duyệt mới cộng tiền
+// - Rút tiền: validate available balance (trừ pending) → duyệt mới trừ tiền thật
+// - Từ chối/Timeout: không làm gì (pending withdraw không chiếm balance thật)
 // ══════════════════════════════════════════════════════════════
 
 // In-memory fallback khi không có DB
@@ -20,6 +23,25 @@ async function runAutoTimeout() {
     .update({ status: 'timeout' })
     .eq('status', 'pending')
     .lt('expired_at', now);
+}
+
+// ── Tổng pending withdraw của 1 user (để tính available balance) ─
+export async function getPendingWithdrawTotal(userId) {
+  if (!supabase) {
+    return inMemoryTx
+      .filter(t => t.user_id === userId && t.type === 'withdraw' && t.status === 'pending')
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+  }
+
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('amount')
+    .eq('user_id', userId)
+    .eq('type', 'withdraw')
+    .eq('status', 'pending');
+
+  if (error) throw error;
+  return (data || []).reduce((sum, t) => sum + Number(t.amount), 0);
 }
 
 // ── Lấy tất cả giao dịch (Admin) ────────────────────────────
@@ -84,12 +106,15 @@ export async function createTransaction({
   type, amount, bank, account_no, account_name,
   user_id, user_full_name, note = '',
 }) {
-  // Validate số dư khi rút tiền
+  // Validate available balance khi rút tiền
+  // Available = balance - tổng pending withdraw
   if (type === 'withdraw') {
     const hasSufficient = await usersDb.checkSufficientBalance(user_id, amount);
     if (!hasSufficient) {
       const balance = await usersDb.getBalance(user_id);
-      throw new Error(`Số dư không đủ. Hiện có: ${balance.toLocaleString('vi-VN')} ₫, cần rút: ${Number(amount).toLocaleString('vi-VN')} ₫`);
+      const pendingWithdraw = await getPendingWithdrawTotal(user_id);
+      const available = balance - pendingWithdraw;
+      throw new Error(`Số dư khả dụng không đủ. Hiện có: ${available.toLocaleString('vi-VN')} ₫ (đang chờ rút: ${pendingWithdraw.toLocaleString('vi-VN')} ₫)`);
     }
   }
 
@@ -140,11 +165,11 @@ export async function approveTransaction(id, adminId) {
     throw new Error('Lệnh đã hết hạn');
   }
 
-  // Validate số dư khi duyệt lệnh rút
+  // Với lệnh rút: kiểm tra balance thật (không phải available)
+  // vì pending đã được "reserve" rồi
   if (tx.type === 'withdraw') {
-    const hasSufficient = await usersDb.checkSufficientBalance(tx.user_id, tx.amount);
-    if (!hasSufficient) {
-      const balance = await usersDb.getBalance(tx.user_id);
+    const balance = await usersDb.getBalance(tx.user_id);
+    if (balance < Number(tx.amount)) {
       throw new Error(`Số dư user không đủ. Hiện có: ${balance.toLocaleString('vi-VN')} ₫`);
     }
   }
@@ -159,7 +184,7 @@ export async function approveTransaction(id, adminId) {
         approved_at: new Date().toISOString(),
       };
       
-      // Cập nhật số dư
+      // Cập nhật số dư thật
       if (tx.type === 'deposit') {
         await usersDb.addBalance(tx.user_id, tx.amount);
       } else {
@@ -185,7 +210,7 @@ export async function approveTransaction(id, adminId) {
 
   if (error) throw error;
 
-  // Cập nhật số dư sau khi duyệt thành công
+  // Cập nhật số dư thật sau khi duyệt
   if (data) {
     if (tx.type === 'deposit') {
       await usersDb.addBalance(tx.user_id, tx.amount);
@@ -198,6 +223,7 @@ export async function approveTransaction(id, adminId) {
 }
 
 // ── Admin từ chối lệnh ───────────────────────────────────────
+// Không cần hoàn tiền vì pending withdraw chỉ "reserve" available, không trừ balance thật
 export async function rejectTransaction(id, adminId, reason) {
   const tx = await getTransactionById(id);
   if (!tx) return null;
@@ -244,6 +270,14 @@ export async function createTransactionForUser({
   user_id, user_full_name, note = '',
   admin_id,
 }) {
+  // Validate balance nếu rút
+  if (type === 'withdraw') {
+    const balance = await usersDb.getBalance(user_id);
+    if (balance < Number(amount)) {
+      throw new Error(`Số dư user không đủ. Hiện có: ${balance.toLocaleString('vi-VN')} ₫`);
+    }
+  }
+
   const now = new Date();
   const expired = new Date(now.getTime() + 5 * 60 * 1000);
 
@@ -259,6 +293,14 @@ export async function createTransactionForUser({
       expired_at: expired.toISOString(),
     };
     inMemoryTx.unshift(newTx);
+    
+    // Cập nhật balance ngay
+    if (type === 'deposit') {
+      await usersDb.addBalance(user_id, amount);
+    } else {
+      await usersDb.subtractBalance(user_id, amount);
+    }
+    
     return newTx;
   }
 
@@ -277,6 +319,16 @@ export async function createTransactionForUser({
     .single();
 
   if (error) throw error;
+
+  // Cập nhật balance ngay
+  if (data) {
+    if (type === 'deposit') {
+      await usersDb.addBalance(user_id, amount);
+    } else {
+      await usersDb.subtractBalance(user_id, amount);
+    }
+  }
+
   return data;
 }
 

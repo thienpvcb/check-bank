@@ -64,6 +64,18 @@ export const getBalance = async (userId) => {
   return user?.balance ?? 0;
 };
 
+// ── getAvailableBalance (trừ pending withdraws) ────────────────
+// Số dư khả dụng = balance - tổng các lệnh rút đang pending
+export const getAvailableBalance = async (userId) => {
+  const balance = await getBalance(userId);
+  
+  // Import động để tránh circular dependency
+  const { getPendingWithdrawTotal } = await import('./transactions.js');
+  const pendingWithdraw = await getPendingWithdrawTotal(userId);
+  
+  return balance - pendingWithdraw;
+};
+
 // ── updateBalance (internal use) ───────────────────────────────
 export const updateBalance = async (userId, newBalance) => {
   if (!isDbReady()) {
@@ -104,8 +116,8 @@ export const subtractBalance = async (userId, amount) => {
   return updateBalance(userId, newBalance);
 };
 
-// ── checkSufficientBalance ─────────────────────────────────────
+// ── checkSufficientBalance (dùng available balance) ────────────
 export const checkSufficientBalance = async (userId, amount) => {
-  const balance = await getBalance(userId);
-  return balance >= Number(amount);
+  const available = await getAvailableBalance(userId);
+  return available >= Number(amount);
 };

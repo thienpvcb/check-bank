@@ -35,6 +35,7 @@ export default function NapRutPage() {
   const [data,    setData]    = useState<Transaction[]>([]);
   const [stats,   setStats]   = useState<TxStats | null>(null);
   const [balance, setBalance] = useState<number>(0);
+  const [available, setAvailable] = useState<number>(0);
   const [loading, setLoading] = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType,   setFilterType]   = useState<string>('all');
@@ -55,6 +56,7 @@ export default function NapRutPage() {
       setData(txs);
       setStats(s);
       setBalance(b.balance);
+      setAvailable(b.available);
     } catch {
       message.error('Không thể tải dữ liệu');
     } finally {
@@ -231,12 +233,12 @@ export default function NapRutPage() {
         {stats && (
           <Row gutter={16} style={{ marginTop: 16 }}>
             {[
-              { title: 'Số dư hiện tại', value: fmt(balance), color: '#2563eb', icon: <WalletOutlined />, isBalance: true },
-              { title: 'Chờ duyệt',    value: stats.pendingCount,  color: '#d97706', icon: <ClockCircleOutlined /> },
-              { title: 'Đã duyệt',     value: stats.approvedCount, color: '#16a34a', icon: <CheckCircleOutlined /> },
-              { title: 'Hết hạn',      value: stats.timeoutCount,  color: '#94a3b8', icon: <FieldTimeOutlined /> },
-              { title: 'Tổng nạp',     value: fmt(stats.totalDeposit),  color: '#16a34a', isAmount: true },
-              { title: 'Tổng rút',     value: fmt(stats.totalWithdraw), color: '#d97706', isAmount: true },
+              { title: 'Số dư', value: fmt(balance), color: '#2563eb', icon: <WalletOutlined />, isBalance: true },
+              { title: 'Khả dụng', value: fmt(available), color: available < balance ? '#d97706' : '#16a34a', isBalance: true },
+              { title: 'Chờ duyệt', value: stats.pendingCount, color: '#d97706', icon: <ClockCircleOutlined /> },
+              { title: 'Đã duyệt', value: stats.approvedCount, color: '#16a34a', icon: <CheckCircleOutlined /> },
+              { title: 'Tổng nạp', value: fmt(stats.totalDeposit), color: '#16a34a', isAmount: true },
+              { title: 'Tổng rút', value: fmt(stats.totalWithdraw), color: '#d97706', isAmount: true },
             ].map((s, i) => (
               <Col key={i} xs={12} sm={8} md={4}>
                 <div style={{
@@ -322,7 +324,7 @@ export default function NapRutPage() {
         open={withdrawOpen}
         onClose={() => setWithdrawOpen(false)}
         onSuccess={fetchData}
-        balance={balance}
+        available={available}
       />
       {approveTx && (
         <AdminApproveModal

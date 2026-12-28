@@ -22,10 +22,10 @@ interface Props {
   open: boolean;
   onClose: () => void;
   onSuccess: () => void;
-  balance: number;
+  available: number; // Số dư khả dụng (đã trừ pending withdraw)
 }
 
-export default function WithdrawModal({ open, onClose, onSuccess, balance }: Props) {
+export default function WithdrawModal({ open, onClose, onSuccess, available }: Props) {
   const [step, setStep] = useState(0);
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
@@ -126,8 +126,8 @@ export default function WithdrawModal({ open, onClose, onSuccess, balance }: Pro
               { type: 'number', min: 50_000, message: 'Tối thiểu 50,000 ₫' },
               { 
                 validator: (_, value) => {
-                  if (value && value > balance) {
-                    return Promise.reject(`Số dư không đủ. Hiện có: ${fmt(balance)}`);
+                  if (value && value > available) {
+                    return Promise.reject(`Số dư khả dụng không đủ. Hiện có: ${fmt(available)}`);
                   }
                   return Promise.resolve();
                 }
@@ -138,7 +138,7 @@ export default function WithdrawModal({ open, onClose, onSuccess, balance }: Pro
               style={{ width: '100%' }}
               size="large"
               min={50_000}
-              max={balance}
+              max={available}
               step={100_000}
               formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
               parser={v => Number(v?.replace(/,/g, '') ?? 0) as unknown as 50000}
@@ -147,7 +147,7 @@ export default function WithdrawModal({ open, onClose, onSuccess, balance }: Pro
             />
           </Form.Item>
 
-          {/* Số dư hiện tại */}
+          {/* Số dư khả dụng */}
           <div style={{ 
             background: '#eff6ff', 
             border: '1px solid #bfdbfe', 
@@ -160,9 +160,9 @@ export default function WithdrawModal({ open, onClose, onSuccess, balance }: Pro
           }}>
             <Space>
               <WalletOutlined style={{ color: '#2563eb' }} />
-              <Text type="secondary">Số dư hiện tại:</Text>
+              <Text type="secondary">Số dư khả dụng:</Text>
             </Space>
-            <Text strong style={{ color: '#2563eb', fontSize: 15 }}>{fmt(balance)}</Text>
+            <Text strong style={{ color: '#2563eb', fontSize: 15 }}>{fmt(available)}</Text>
           </div>
 
           {/* Mệnh giá gợi ý */}
