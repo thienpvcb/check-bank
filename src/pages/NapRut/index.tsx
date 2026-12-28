@@ -8,13 +8,15 @@ import {
   ArrowUpOutlined, ArrowDownOutlined,
   ClockCircleOutlined, CheckCircleOutlined,
   CloseCircleOutlined, FieldTimeOutlined,
+  FileTextOutlined,
 } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import { transactionsApi, authApi, type Transaction, type TxStats } from '../../services/api';
 import { useAuthContext } from '../../context/AuthContext';
-import DepositModal  from './DepositModal';
-import WithdrawModal from './WithdrawModal';
+import DepositModal      from './DepositModal';
+import WithdrawModal     from './WithdrawModal';
 import AdminApproveModal from './AdminApproveModal';
+import VCBBillModal      from './VCBBillModal';
 
 const { Text, Title } = Typography;
 
@@ -22,21 +24,21 @@ const fmt = (n: number) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(n);
 
 const STATUS_CFG = {
-  pending:  { label: 'Chờ duyệt',  color: 'processing', icon: <ClockCircleOutlined /> },
-  approved: { label: 'Đã duyệt',   color: 'success',    icon: <CheckCircleOutlined /> },
-  rejected: { label: 'Từ chối',    color: 'error',       icon: <CloseCircleOutlined /> },
-  timeout:  { label: 'Hết hạn',    color: 'default',     icon: <FieldTimeOutlined /> },
+  pending:  { label: 'Chờ duyệt', color: 'processing', icon: <ClockCircleOutlined /> },
+  approved: { label: 'Đã duyệt',  color: 'success',    icon: <CheckCircleOutlined /> },
+  rejected: { label: 'Từ chối',   color: 'error',      icon: <CloseCircleOutlined /> },
+  timeout:  { label: 'Hết hạn',   color: 'default',    icon: <FieldTimeOutlined /> },
 } as const;
 
 export default function NapRutPage() {
   const { user } = useAuthContext();
   const isAdmin = user?.role === 'admin';
 
-  const [data,    setData]    = useState<Transaction[]>([]);
-  const [stats,   setStats]   = useState<TxStats | null>(null);
-  const [balance, setBalance] = useState<number>(0);
+  const [data,      setData]      = useState<Transaction[]>([]);
+  const [stats,     setStats]     = useState<TxStats | null>(null);
+  const [balance,   setBalance]   = useState<number>(0);
   const [available, setAvailable] = useState<number>(0);
-  const [loading, setLoading] = useState(true);
+  const [loading,   setLoading]   = useState(true);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [filterType,   setFilterType]   = useState<string>('all');
 
@@ -44,6 +46,7 @@ export default function NapRutPage() {
   const [depositOpen,  setDepositOpen]  = useState(false);
   const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [approveTx,    setApproveTx]    = useState<Transaction | null>(null);
+  const [billTx,       setBillTx]       = useState<Transaction | null>(null);
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -90,7 +93,7 @@ export default function NapRutPage() {
     {
       title: 'Loại',
       dataIndex: 'type',
-      width: 100,
+      width: 90,
       render: (v: string) => (
         <Tag
           color={v === 'deposit' ? 'blue' : 'orange'}
@@ -141,7 +144,7 @@ export default function NapRutPage() {
     {
       title: 'Hết hạn',
       dataIndex: 'expired_at',
-      width: 140,
+      width: 90,
       render: (v: string, r) => {
         if (r.status !== 'pending') return <Text type="secondary" style={{ fontSize: 11 }}>—</Text>;
         const diff = Math.max(0, Math.floor((new Date(v).getTime() - Date.now()) / 1000));
@@ -166,24 +169,41 @@ export default function NapRutPage() {
         </Text>
       ),
     },
-    ...(isAdmin ? [{
+    {
       title: 'Hành động',
-      key: 'action' as const,
-      width: 100,
+      key: 'action',
+      width: 150,
       render: (_: unknown, r: Transaction) => {
-        if (r.status !== 'pending') return null;
+        const canApprove  = isAdmin && r.status === 'pending';
+        // Bill chỉ hiện cho lệnh rút đã approved (Vietcombank)
+        const canViewBill = r.type === 'withdraw' && r.status === 'approved' && r.bank === 'Vietcombank';
+        if (!canApprove && !canViewBill) return null;
         return (
-          <Button
-            size="small"
-            type="primary"
-            onClick={() => setApproveTx(r)}
-            style={{ fontSize: 12 }}
-          >
-            Xét duyệt
-          </Button>
+          <Space size={4}>
+            {canApprove && (
+              <Button
+                size="small"
+                type="primary"
+                onClick={() => setApproveTx(r)}
+                style={{ fontSize: 12 }}
+              >
+                Xét duyệt
+              </Button>
+            )}
+            {canViewBill && (
+              <Button
+                size="small"
+                icon={<FileTextOutlined />}
+                onClick={() => setBillTx(r)}
+                style={{ fontSize: 12, borderColor: '#005A2B', color: '#005A2B' }}
+              >
+                Xem bill
+              </Button>
+            )}
+          </Space>
         );
       },
-    }] : []),
+    },
   ];
 
   return (
@@ -233,24 +253,24 @@ export default function NapRutPage() {
         {stats && (
           <Row gutter={16} style={{ marginTop: 16 }}>
             {[
-              { title: 'Số dư', value: fmt(balance), color: '#2563eb', icon: <WalletOutlined />, isBalance: true },
-              { title: 'Khả dụng', value: fmt(available), color: available < balance ? '#d97706' : '#16a34a', isBalance: true },
-              { title: 'Chờ duyệt', value: stats.pendingCount, color: '#d97706', icon: <ClockCircleOutlined /> },
-              { title: 'Đã duyệt', value: stats.approvedCount, color: '#16a34a', icon: <CheckCircleOutlined /> },
-              { title: 'Tổng nạp', value: fmt(stats.totalDeposit), color: '#16a34a', isAmount: true },
-              { title: 'Tổng rút', value: fmt(stats.totalWithdraw), color: '#d97706', isAmount: true },
+              { title: 'Số dư',     value: fmt(balance),           color: '#2563eb',                              isBalance: true },
+              { title: 'Khả dụng',  value: fmt(available),         color: available < balance ? '#d97706' : '#16a34a', isBalance: true },
+              { title: 'Chờ duyệt', value: stats.pendingCount,     color: '#d97706' },
+              { title: 'Đã duyệt',  value: stats.approvedCount,    color: '#16a34a' },
+              { title: 'Tổng nạp',  value: fmt(stats.totalDeposit),  color: '#16a34a', isAmount: true },
+              { title: 'Tổng rút',  value: fmt(stats.totalWithdraw), color: '#d97706', isAmount: true },
             ].map((s, i) => (
               <Col key={i} xs={12} sm={8} md={4}>
                 <div style={{
-                  background: s.isBalance ? '#eff6ff' : '#f8fafc', 
+                  background: s.isBalance ? '#eff6ff' : '#f8fafc',
                   borderRadius: 8,
-                  border: `1px solid ${s.isBalance ? '#bfdbfe' : '#e2e8f0'}`, 
+                  border: `1px solid ${s.isBalance ? '#bfdbfe' : '#e2e8f0'}`,
                   padding: '10px 14px',
                 }}>
                   <Text type="secondary" style={{ fontSize: 11 }}>{s.title}</Text>
                   <div>
                     <Text strong style={{ fontSize: s.isAmount || s.isBalance ? 14 : 20, color: s.color }}>
-                      {s.isAmount || s.isBalance ? s.value : s.value}
+                      {s.value}
                     </Text>
                   </div>
                 </div>
@@ -304,10 +324,10 @@ export default function NapRutPage() {
             rowKey="id"
             size="small"
             pagination={{ pageSize: 20, showTotal: t => `${t} giao dịch` }}
-            scroll={{ x: 900 }}
+            scroll={{ x: 950 }}
             style={{ background: '#fff' }}
             rowClassName={(r) =>
-              r.status === 'timeout' ? 'row-timeout' :
+              r.status === 'timeout'  ? 'row-timeout'  :
               r.status === 'rejected' ? 'row-rejected' : ''
             }
           />
@@ -333,6 +353,10 @@ export default function NapRutPage() {
           onDone={() => { setApproveTx(null); fetchData(); }}
         />
       )}
+      <VCBBillModal
+        tx={billTx}
+        onClose={() => setBillTx(null)}
+      />
     </div>
   );
 }
