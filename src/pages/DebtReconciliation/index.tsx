@@ -47,22 +47,8 @@ const TYPE_LABEL: Record<string, string> = {
   withdraw: 'Rút tiền',
 };
 
-// ── Extended record ──────────────────────────────────────────
-interface EnrichedRecord extends DebtRecord {
-  handler?: string;
-  category?: string;
-}
-
-const MOCK_HANDLERS = ['Nguyễn Đức Việt', 'Trần Trung Kiên', 'Lê Thị Hoa'];
-const MOCK_CATEGORIES = ['Thanh toán nội địa', 'Thanh toán quốc tế', 'Tiết kiệm', 'Vay tín chấp'];
-
-function enrich(r: DebtRecord, idx: number): EnrichedRecord {
-  return {
-    ...r,
-    handler:  MOCK_HANDLERS[idx % MOCK_HANDLERS.length],
-    category: MOCK_CATEGORIES[idx % MOCK_CATEGORIES.length],
-  };
-}
+// ── Extended record — chỉ dùng data từ DB, không fake ────────
+type EnrichedRecord = DebtRecord;
 
 // ── Mini Calendar sidebar ────────────────────────────────────
 const SideCalendar = () => {
@@ -190,7 +176,7 @@ const DebtReconciliation = () => {
     setLoading(true);
     try {
       const debts = await debtsApi.getAll();
-      setData(debts.map(enrich));
+      setData(debts);
     } catch {
       message.error('Không thể tải dữ liệu');
     } finally {
@@ -289,30 +275,13 @@ const DebtReconciliation = () => {
       ),
     },
     {
-      title: 'Người xử lý',
-      dataIndex: 'handler',
-      key: 'handler',
-      width: 150,
+      title: 'User ID',
+      dataIndex: 'user_id',
+      key: 'user_id',
+      width: 100,
       render: (v: string) => (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <div style={{
-            width: 22, height: 22, borderRadius: '50%',
-            background: 'linear-gradient(135deg, #93c5fd, #2563eb)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            fontSize: 9, color: '#fff', fontWeight: 700, flexShrink: 0,
-          }}>
-            {v.split(' ').pop()?.charAt(0)}
-          </div>
-          <Text style={{ fontSize: 12, color: '#475569' }}>{v}</Text>
-        </div>
+        <Text style={{ fontSize: 12, color: '#64748b', fontFamily: 'monospace' }}>{v}</Text>
       ),
-    },
-    {
-      title: 'Danh mục',
-      dataIndex: 'category',
-      key: 'category',
-      width: 160,
-      render: (v: string) => <Text style={{ fontSize: 12, color: '#64748b' }}>{v}</Text>,
     },
     {
       title: 'Loại',
