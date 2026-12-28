@@ -13,8 +13,6 @@ import {
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
 
-const { Text } = Typography;
-
 interface MainLayoutProps {
   children: React.ReactNode;
 }
