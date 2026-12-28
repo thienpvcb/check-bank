@@ -1,59 +1,60 @@
-import { useState, useEffect } from 'react';
-import { Layout, Menu, Dropdown, Avatar, Space, Typography, Drawer, Badge } from 'antd';
+import { useState } from 'react';
+import { Dropdown, Avatar, Badge, Space, Typography } from 'antd';
 import {
-  HomeOutlined,
   LogoutOutlined,
   SettingOutlined,
-  MenuOutlined,
-  AuditOutlined,
   BellOutlined,
   UserOutlined,
+  QuestionCircleOutlined,
+  HomeOutlined,
+  UnorderedListOutlined,
+  WarningOutlined,
+  SyncOutlined,
+  BulbOutlined,
+  AppstoreOutlined,
+  BarChartOutlined,
+  CustomerServiceOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
 
-const { Header, Sider, Content } = Layout;
 const { Text } = Typography;
 
 interface MainLayoutProps {
   children: React.ReactNode;
 }
 
+const NAV_ITEMS = [
+  { key: '/', label: 'Home', icon: <HomeOutlined /> },
+  { key: '/requests', label: 'Requests', icon: <UnorderedListOutlined /> },
+  { key: '/problems', label: 'Problems', icon: <WarningOutlined /> },
+  { key: '/debt', label: 'Changes', icon: <SyncOutlined /> },
+  { key: '/solutions', label: 'Solutions', icon: <BulbOutlined /> },
+  { key: '/assets', label: 'Assets', icon: <AppstoreOutlined /> },
+  { key: '/reports', label: '', icon: <BarChartOutlined /> },
+  { key: '/support', label: '', icon: <CustomerServiceOutlined /> },
+];
+
 const MainLayout = ({ children }: MainLayoutProps) => {
-  const [collapsed, setCollapsed] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuthContext();
-
-  useEffect(() => {
-    const checkMobile = () => setIsMobile(window.innerWidth < 768);
-    checkMobile();
-    window.addEventListener('resize', checkMobile);
-    return () => window.removeEventListener('resize', checkMobile);
-  }, []);
-
-  useEffect(() => {
-    setDrawerOpen(false);
-  }, [location.pathname]);
+  const [activeTab, setActiveTab] = useState(() => {
+    const match = NAV_ITEMS.find(i => i.key === location.pathname);
+    return match?.key ?? '/debt';
+  });
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
 
-  const menuItems = [
-    { key: '/', icon: <HomeOutlined />, label: <Link to="/">Tổng quan</Link> },
-    { key: '/debt', icon: <AuditOutlined />, label: <Link to="/debt">Đối soát dư nợ</Link> },
-  ];
-
   const userMenuItems = [
     {
       key: 'profile',
       label: (
         <div style={{ padding: '8px 0' }}>
-          <div style={{ fontWeight: 600, color: '#1e293b' }}>{user?.fullName}</div>
+          <div style={{ fontWeight: 600 }}>{user?.fullName}</div>
           <div style={{ fontSize: 12, color: '#64748b' }}>{user?.email}</div>
         </div>
       ),
@@ -74,130 +75,169 @@ const MainLayout = ({ children }: MainLayoutProps) => {
     },
   ];
 
-  const sidebarContent = (
-    <>
-      <div style={{
-        height: 64,
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', minHeight: '100vh', background: '#f4f5f7' }}>
+      {/* Top Navigation Bar */}
+      <header style={{
+        background: 'linear-gradient(90deg, #0d47a1 0%, #1565c0 40%, #1976d2 100%)',
+        height: 48,
         display: 'flex',
         alignItems: 'center',
-        padding: '0 20px',
-        borderBottom: '1px solid rgba(255,255,255,0.1)',
+        padding: '0 12px',
+        position: 'sticky',
+        top: 0,
+        zIndex: 100,
+        boxShadow: '0 2px 8px rgba(0,0,0,0.3)',
+        gap: 0,
+        flexShrink: 0,
       }}>
+        {/* Logo area */}
         <div style={{
-          width: 32,
-          height: 32,
-          borderRadius: 8,
-          background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          marginRight: 12,
+          gap: 6,
+          marginRight: 8,
+          paddingRight: 12,
+          borderRight: '1px solid rgba(255,255,255,0.2)',
+          minWidth: 160,
         }}>
-          <span style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>CB</span>
-        </div>
-        {(!collapsed || isMobile) && (
-          <Text strong style={{ color: '#fff', fontSize: 16 }}>CheckBank</Text>
-        )}
-      </div>
-      <Menu
-        theme="dark"
-        mode="inline"
-        selectedKeys={[location.pathname]}
-        items={menuItems}
-        style={{ background: 'transparent', borderRight: 0, marginTop: 8 }}
-      />
-    </>
-  );
-
-  return (
-    <Layout style={{ minHeight: '100vh' }}>
-      {!isMobile && (
-        <Sider
-          width={240}
-          collapsedWidth={72}
-          collapsed={collapsed}
-          onCollapse={setCollapsed}
-          collapsible
-          style={{
-            overflow: 'auto',
-            height: '100vh',
-            position: 'fixed',
-            left: 0,
-            top: 0,
-            bottom: 0,
-          }}
-        >
-          {sidebarContent}
-        </Sider>
-      )}
-
-      {isMobile && (
-        <Drawer
-          placement="left"
-          open={drawerOpen}
-          onClose={() => setDrawerOpen(false)}
-          width={260}
-          styles={{ body: { padding: 0, background: '#1e293b' }, header: { display: 'none' } }}
-        >
-          {sidebarContent}
-        </Drawer>
-      )}
-
-      <Layout style={{ marginLeft: isMobile ? 0 : (collapsed ? 72 : 240), transition: 'margin-left 0.2s' }}>
-        <Header style={{
-          padding: '0 24px',
-          background: '#fff',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: '1px solid #e2e8f0',
-          position: 'sticky',
-          top: 0,
-          zIndex: 10,
-          height: 64,
-        }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            {isMobile && (
-              <MenuOutlined 
-                onClick={() => setDrawerOpen(true)} 
-                style={{ fontSize: 20, color: '#64748b', cursor: 'pointer' }}
-              />
-            )}
+          <div style={{
+            width: 28,
+            height: 28,
+            background: '#fff',
+            borderRadius: 4,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
+            <span style={{ color: '#0d47a1', fontWeight: 900, fontSize: 11, letterSpacing: -0.5 }}>PV</span>
           </div>
+          <div style={{ lineHeight: 1.1 }}>
+            <div style={{ color: '#fff', fontWeight: 700, fontSize: 12 }}>PVcom</div>
+            <div style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 }}>Bank</div>
+          </div>
+          <div style={{ width: 1, height: 24, background: 'rgba(255,255,255,0.3)', margin: '0 4px' }} />
+          <div style={{ lineHeight: 1.1 }}>
+            <div style={{ color: '#fff', fontWeight: 600, fontSize: 11 }}>ServiceDesk</div>
+          </div>
+        </div>
 
-          <Space size={16}>
-            <Badge count={3} size="small">
-              <BellOutlined style={{ fontSize: 20, color: '#64748b', cursor: 'pointer' }} />
-            </Badge>
-            <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
-              <Space style={{ cursor: 'pointer' }}>
-                <Avatar 
-                  size={36}
-                  style={{ 
-                    background: 'linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)',
+        {/* Nav Items */}
+        <nav style={{ display: 'flex', alignItems: 'center', flex: 1, height: '100%' }}>
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeTab === item.key || location.pathname === item.key;
+            if (!item.label) {
+              // icon-only items
+              return (
+                <Link
+                  key={item.key}
+                  to={item.key}
+                  onClick={() => setActiveTab(item.key)}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    height: 48,
+                    width: 40,
+                    color: isActive ? '#fff' : 'rgba(255,255,255,0.75)',
+                    borderBottom: isActive ? '3px solid #64b5f6' : '3px solid transparent',
+                    transition: 'all 0.15s',
+                    fontSize: 15,
                   }}
-                  icon={<UserOutlined />}
-                />
-                {!isMobile && (
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontWeight: 500, fontSize: 14, color: '#1e293b', lineHeight: 1.2 }}>
-                      {user?.fullName?.split(' ').pop()}
-                    </div>
-                    <div style={{ fontSize: 12, color: '#64748b', lineHeight: 1.2 }}>
-                      {user?.role === 'admin' ? 'Admin' : 'User'}
-                    </div>
-                  </div>
-                )}
-              </Space>
-            </Dropdown>
-          </Space>
-        </Header>
+                >
+                  {item.icon}
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={item.key}
+                to={item.key}
+                onClick={() => setActiveTab(item.key)}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '0 14px',
+                  height: 48,
+                  color: isActive ? '#fff' : 'rgba(255,255,255,0.75)',
+                  fontWeight: isActive ? 600 : 400,
+                  fontSize: 13,
+                  borderBottom: isActive ? '3px solid #64b5f6' : '3px solid transparent',
+                  transition: 'all 0.15s',
+                  whiteSpace: 'nowrap',
+                  textDecoration: 'none',
+                }}
+              >
+                {item.icon}
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
 
-        <Content style={{ padding: isMobile ? 16 : 24, minHeight: 'calc(100vh - 64px)' }}>
-          {children}
-        </Content>
-      </Layout>
-    </Layout>
+        {/* Right side actions */}
+        <Space size={4} style={{ marginLeft: 'auto' }}>
+          <button style={{
+            background: 'none',
+            border: 'none',
+            cursor: 'pointer',
+            color: 'rgba(255,255,255,0.75)',
+            padding: '6px 10px',
+            borderRadius: 4,
+            fontSize: 15,
+            display: 'flex',
+            alignItems: 'center',
+          }}>
+            <QuestionCircleOutlined />
+          </button>
+
+          <Badge count={3} size="small" offset={[-2, 2]}>
+            <button style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'rgba(255,255,255,0.75)',
+              padding: '6px 10px',
+              borderRadius: 4,
+              fontSize: 15,
+              display: 'flex',
+              alignItems: 'center',
+            }}>
+              <BellOutlined />
+            </button>
+          </Badge>
+
+          <Dropdown menu={{ items: userMenuItems }} trigger={['click']} placement="bottomRight">
+            <button style={{
+              background: 'none',
+              border: 'none',
+              cursor: 'pointer',
+              color: 'rgba(255,255,255,0.9)',
+              padding: '4px 8px',
+              borderRadius: 4,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+            }}>
+              <Avatar
+                size={28}
+                style={{ background: '#1a237e', border: '1.5px solid rgba(255,255,255,0.4)', fontSize: 11 }}
+                icon={<UserOutlined />}
+              />
+              <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 12 }}>
+                {user?.fullName?.split(' ').pop()}
+              </Text>
+            </button>
+          </Dropdown>
+        </Space>
+      </header>
+
+      {/* Page Content */}
+      <main style={{ flex: 1, overflow: 'hidden' }}>
+        {children}
+      </main>
+    </div>
   );
 };
 

@@ -45,28 +45,52 @@ body {
   border: 1px solid #e2e8f0 !important;
 }
 
-/* Table */
+/* Table - ITSM Style */
 .ant-table-wrapper {
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
 }
 
 .ant-table-thead > tr > th {
   font-weight: 600 !important;
   font-size: 12px !important;
-  text-transform: uppercase !important;
-  letter-spacing: 0.05em !important;
-  color: #64748b !important;
-  background: #f8fafc !important;
-  border-bottom: 1px solid #e2e8f0 !important;
+  color: #262626 !important;
+  background: #f0f0f0 !important;
+  border-bottom: 1px solid #d9d9d9 !important;
+  border-right: 1px solid #e8e8e8 !important;
+  padding: 8px 10px !important;
+  white-space: nowrap;
+}
+
+.ant-table-thead > tr > th:last-child {
+  border-right: none !important;
 }
 
 .ant-table-tbody > tr > td {
-  border-bottom: 1px solid #f1f5f9 !important;
+  border-bottom: 1px solid #f0f0f0 !important;
+  border-right: 1px solid #f0f0f0 !important;
+  padding: 7px 10px !important;
+}
+
+.ant-table-tbody > tr > td:last-child {
+  border-right: none !important;
 }
 
 .ant-table-tbody > tr:hover > td {
-  background: #f1f5f9 !important;
+  background: #e6f4ff !important;
+}
+
+.row-odd > td {
+  background: #fafafa !important;
+}
+
+.row-even > td {
+  background: #ffffff !important;
+}
+
+/* Table sort icon */
+.ant-table-column-sorter {
+  color: #8c8c8c !important;
 }
 
 /* Menu */
