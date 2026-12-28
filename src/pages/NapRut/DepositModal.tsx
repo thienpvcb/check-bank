@@ -162,7 +162,7 @@ export default function DepositModal({ open, onClose, onSuccess }: Props) {
               min={10_000}
               step={100_000}
               formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={v => Number(v?.replace(/,/g, '') ?? 0)}
+              parser={v => Number(v?.replace(/,/g, '') ?? 0) as unknown as 10000}
               placeholder="0"
               addonAfter="₫"
             />

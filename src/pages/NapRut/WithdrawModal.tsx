@@ -131,7 +131,7 @@ export default function WithdrawModal({ open, onClose, onSuccess }: Props) {
               min={50_000}
               step={100_000}
               formatter={v => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-              parser={v => Number(v?.replace(/,/g, '') ?? 0)}
+              parser={v => Number(v?.replace(/,/g, '') ?? 0) as unknown as 50000}
               placeholder="0"
               addonAfter="₫"
             />

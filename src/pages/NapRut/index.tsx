@@ -1,10 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 import {
   Table, Tag, Button, Typography, Space,
-  message, Spin, Select, Statistic, Row, Col,
+  message, Spin, Select, Row, Col,
 } from 'antd';
 import {
-  PlusOutlined, ReloadOutlined,
+  ReloadOutlined,
   ArrowUpOutlined, ArrowDownOutlined,
   ClockCircleOutlined, CheckCircleOutlined,
   CloseCircleOutlined, FieldTimeOutlined,
