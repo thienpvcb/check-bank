@@ -1,5 +1,4 @@
-import { useState } from 'react';
-import { Dropdown, Avatar, Badge, Space, Typography, Input } from 'antd';
+import { Dropdown, Avatar, Badge, Space, Input } from 'antd';
 import {
   LogoutOutlined,
   SettingOutlined,
