@@ -11,6 +11,7 @@ import HomePage from './pages/Home';
 import AdminDashboard from './pages/Admin/Dashboard';
 import AdminDebtManagement from './pages/Admin/DebtManagement';
 import DebtReconciliation from './pages/DebtReconciliation';
+import NapRutPage from './pages/NapRut';
 import './index.css';
 
 function App() {
@@ -98,6 +99,7 @@ function App() {
                     <Routes>
                       <Route path="/" element={<HomePage />} />
                       <Route path="/debt" element={<DebtReconciliation />} />
+                      <Route path="/naprut" element={<NapRutPage />} />
                       <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>
                   </MainLayout>

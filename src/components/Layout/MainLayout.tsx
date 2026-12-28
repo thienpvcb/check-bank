@@ -9,6 +9,7 @@ import {
   AuditOutlined,
   BarChartOutlined,
   SafetyOutlined,
+  SwapOutlined,
 } from '@ant-design/icons';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuthContext } from '../../context/AuthContext';
@@ -18,9 +19,10 @@ interface MainLayoutProps {
 }
 
 const NAV_ITEMS = [
-  { key: '/',      label: 'Tổng quan',   icon: <HomeOutlined /> },
-  { key: '/debt',  label: 'Đối soát',    icon: <AuditOutlined /> },
-  { key: '/stats', label: 'Thống kê',    icon: <BarChartOutlined /> },
+  { key: '/',       label: 'Tổng quan', icon: <HomeOutlined /> },
+  { key: '/naprut', label: 'Nạp / Rút', icon: <SwapOutlined /> },
+  { key: '/debt',   label: 'Đối soát',  icon: <AuditOutlined /> },
+  { key: '/stats',  label: 'Thống kê',  icon: <BarChartOutlined /> },
 ];
 
 const MainLayout = ({ children }: MainLayoutProps) => {

@@ -4,6 +4,7 @@ import cors from 'cors';
 
 import authRoutes from './routes/auth.js';
 import debtsRoutes from './routes/debts.js';
+import transactionsRoutes from './routes/transactions.js';
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
@@ -36,8 +37,9 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 // ── Routes ───────────────────────────────────────────────────
-app.use('/api/auth', authRoutes);
-app.use('/api/debts', debtsRoutes);
+app.use('/api/auth',         authRoutes);
+app.use('/api/debts',        debtsRoutes);
+app.use('/api/transactions', transactionsRoutes);
 
 // Health check
 app.get('/health', (_req, res) => {
@@ -75,5 +77,13 @@ app.listen(PORT, () => {
   console.log('  GET  /api/debts');
   console.log('  POST /api/debts (admin)');
   console.log('  PUT  /api/debts/:id/process (admin)');
+  console.log('');
+  console.log('  POST /api/transactions            — tạo lệnh nạp/rút');
+  console.log('  POST /api/transactions/admin      — admin tạo cho user');
+  console.log('  GET  /api/transactions            — admin: tất cả');
+  console.log('  GET  /api/transactions/my         — user: của mình');
+  console.log('  GET  /api/transactions/stats      — thống kê');
+  console.log('  PUT  /api/transactions/:id/approve — duyệt');
+  console.log('  PUT  /api/transactions/:id/reject  — từ chối');
   console.log('');
 });

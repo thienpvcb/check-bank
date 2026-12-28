@@ -163,3 +163,12 @@ body {
     padding: 16px !important;
   }
 }
+
+/* NapRut table row states */
+.row-timeout > td {
+  background: #f9f9f9 !important;
+  color: #bfbfbf !important;
+}
+.row-rejected > td {
+  background: #fff2f0 !important;
+}

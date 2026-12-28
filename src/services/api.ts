@@ -100,3 +100,83 @@ export const debtsApi = {
   process: (id: string, data: ProcessDebtInput) => put<DebtRecord>(`/debts/${id}/process`, data),
   delete: (id: string) => del<void>(`/debts/${id}`),
 };
+
+// ── Transactions API — Nạp / Rút tiền ────────────────────────
+export type TxType   = 'deposit' | 'withdraw';
+export type TxStatus = 'pending' | 'approved' | 'rejected' | 'timeout';
+
+export interface Transaction {
+  id: string;
+  type: TxType;
+  amount: number;
+  bank: string;
+  account_no: string;
+  account_name: string;
+  user_id: string;
+  user_full_name: string;
+  note: string;
+  status: TxStatus;
+  created_at: string;
+  expired_at: string;
+  approved_by?: string;
+  approved_at?: string;
+  rejected_reason?: string;
+}
+
+export interface TxStats {
+  total: number;
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+  timeoutCount: number;
+  totalDeposit: number;
+  totalWithdraw: number;
+}
+
+export interface CreateTxInput {
+  type: TxType;
+  amount: number;
+  bank: string;
+  account_no: string;
+  account_name: string;
+  note?: string;
+}
+
+export interface CreateTxForUserInput extends CreateTxInput {
+  user_id: string;
+  user_full_name: string;
+}
+
+export const transactionsApi = {
+  // User / Admin tạo lệnh của mình
+  create: (data: CreateTxInput) =>
+    post<Transaction>('/transactions', data),
+
+  // Admin tạo thay cho user (auto-approved)
+  createForUser: (data: CreateTxForUserInput) =>
+    post<Transaction>('/transactions/admin', data),
+
+  // Admin: lấy tất cả
+  getAll: (params?: { type?: TxType; status?: TxStatus }) => {
+    const q = new URLSearchParams();
+    if (params?.type)   q.set('type',   params.type);
+    if (params?.status) q.set('status', params.status);
+    const qs = q.toString();
+    return get<Transaction[]>(`/transactions${qs ? `?${qs}` : ''}`);
+  },
+
+  // User: lấy lệnh của mình
+  getMy: (params?: { type?: TxType; status?: TxStatus }) => {
+    const q = new URLSearchParams();
+    if (params?.type)   q.set('type',   params.type);
+    if (params?.status) q.set('status', params.status);
+    const qs = q.toString();
+    return get<Transaction[]>(`/transactions/my${qs ? `?${qs}` : ''}`);
+  },
+
+  getStats: () => get<TxStats>('/transactions/stats'),
+  getById:  (id: string) => get<Transaction>(`/transactions/${id}`),
+  approve:  (id: string) => put<Transaction>(`/transactions/${id}/approve`, {}),
+  reject:   (id: string, reason: string) =>
+    put<Transaction>(`/transactions/${id}/reject`, { reason }),
+};
