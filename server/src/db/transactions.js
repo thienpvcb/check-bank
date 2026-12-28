@@ -16,18 +16,13 @@ async function runAutoTimeout() {
 export async function getAllTransactions({ type, status } = {}) {
   await runAutoTimeout();
 
-  let conditions = [];
-  if (type)   conditions.push(sql`type = ${type}`);
-  if (status) conditions.push(sql`status = ${status}`);
-
-  const rows = conditions.length
-    ? await sql`
-        select * from transactions
-        where ${sql(conditions.join(' and '))}
-        order by created_at desc
-      `
-    : await sql`select * from transactions order by created_at desc`;
-
+  const rows = await sql`
+    select * from transactions
+    where 1=1
+    ${type   ? sql`and type = ${type}`     : sql``}
+    ${status ? sql`and status = ${status}` : sql``}
+    order by created_at desc
+  `;
   return rows;
 }
 
@@ -148,20 +143,31 @@ export async function createTransactionForUser({
 export async function getTransactionStats(userId = null) {
   await runAutoTimeout();
 
-  const filter = userId ? sql`where user_id = ${userId}` : sql``;
+  const [row] = userId
+    ? await sql`
+        select
+          count(*)                                           as total,
+          count(*) filter (where status = 'pending')         as pending_count,
+          count(*) filter (where status = 'approved')        as approved_count,
+          count(*) filter (where status = 'rejected')        as rejected_count,
+          count(*) filter (where status = 'timeout')         as timeout_count,
+          coalesce(sum(amount) filter (where type = 'deposit'  and status = 'approved'), 0) as total_deposit,
+          coalesce(sum(amount) filter (where type = 'withdraw' and status = 'approved'), 0) as total_withdraw
+        from transactions
+        where user_id = ${userId}
+      `
+    : await sql`
+        select
+          count(*)                                           as total,
+          count(*) filter (where status = 'pending')         as pending_count,
+          count(*) filter (where status = 'approved')        as approved_count,
+          count(*) filter (where status = 'rejected')        as rejected_count,
+          count(*) filter (where status = 'timeout')         as timeout_count,
+          coalesce(sum(amount) filter (where type = 'deposit'  and status = 'approved'), 0) as total_deposit,
+          coalesce(sum(amount) filter (where type = 'withdraw' and status = 'approved'), 0) as total_withdraw
+        from transactions
+      `;
 
-  const [row] = await sql`
-    select
-      count(*)                                           as total,
-      count(*) filter (where status = 'pending')         as pending_count,
-      count(*) filter (where status = 'approved')        as approved_count,
-      count(*) filter (where status = 'rejected')        as rejected_count,
-      count(*) filter (where status = 'timeout')         as timeout_count,
-      coalesce(sum(amount) filter (where type = 'deposit'  and status = 'approved'), 0) as total_deposit,
-      coalesce(sum(amount) filter (where type = 'withdraw' and status = 'approved'), 0) as total_withdraw
-    from transactions
-    ${filter}
-  `;
   return {
     total:         Number(row.total),
     pendingCount:  Number(row.pending_count),

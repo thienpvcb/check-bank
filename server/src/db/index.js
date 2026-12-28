@@ -1,5 +1,9 @@
 import postgres from 'postgres';
 import { createClient } from '@supabase/supabase-js';
+import dns from 'dns';
+
+// Force IPv4 để tránh lỗi ENETUNREACH trên một số hosting (Render, Railway...)
+dns.setDefaultResultOrder('ipv4first');
 
 // ── 1. postgres.js — dùng cho raw SQL queries (transaction, complex joins) ──
 //    Dùng Transaction pooler URL (port 6543) từ Supabase Connect panel
